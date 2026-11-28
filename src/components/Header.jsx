@@ -1,10 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { portfolioData } from '../mock/portfolioData';
 import '../features/navigation/navigation.css';
+import { useTheme } from '../hooks/useTheme';
+
+const NAV_ITEMS = [
+  { id: 'home', label: 'Home', icon: 'house' },
+  { id: 'product', label: 'Product', icon: 'package' },
+];
 
 export default function Header({ activeTab, setActiveTab, profile }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuActive, setMenuActive] = useState(false);
+  const { theme, toggleTheme } = useTheme();
   
   // Resolve resume download link dynamically based on environment
   const isProd = import.meta.env.PROD;
@@ -28,6 +35,19 @@ export default function Header({ activeTab, setActiveTab, profile }) {
     if (window.lucide) {
       window.lucide.createIcons();
     }
+  }, [menuActive]);
+
+  // Open drawer: lock page scroll and close on Esc.
+  useEffect(() => {
+    if (!menuActive) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setMenuActive(false); };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKey);
+    };
   }, [menuActive]);
 
   const toggleMenu = () => {
@@ -58,42 +78,18 @@ export default function Header({ activeTab, setActiveTab, profile }) {
           </a>
           <nav id="nav-menu">
             <ul>
-              <li>
-                <a 
-                  href="#" 
-                  className={`nav-link ${activeTab === 'home' ? 'active-tab' : ''}`}
-                  onClick={(e) => { e.preventDefault(); handleTabClick('home'); }}
-                >
-                  Home
-                </a>
-              </li>
-              <li>
-                <a 
-                  href="#" 
-                  className={`nav-link ${activeTab === 'product' ? 'active-tab' : ''}`}
-                  onClick={(e) => { e.preventDefault(); handleTabClick('product'); }}
-                >
-                  Product
-                </a>
-              </li>
-              <li>
-                <a 
-                  href="#" 
-                  className={`nav-link ${activeTab === 'learning' ? 'active-tab' : ''}`}
-                  onClick={(e) => { e.preventDefault(); handleTabClick('learning'); }}
-                >
-                  Learning
-                </a>
-              </li>
-              <li>
-                <a 
-                  href="#" 
-                  className={`nav-link ${activeTab === 'github' ? 'active-tab' : ''}`}
-                  onClick={(e) => { e.preventDefault(); handleTabClick('github'); }}
-                >
-                  GitHub
-                </a>
-              </li>
+              {NAV_ITEMS.map((item) => (
+                <li key={item.id}>
+                  <a
+                    href="#"
+                    className={`nav-link ${activeTab === item.id ? 'active-tab' : ''}`}
+                    aria-current={activeTab === item.id ? 'page' : undefined}
+                    onClick={(e) => { e.preventDefault(); handleTabClick(item.id); }}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </nav>
           <div className="header-actions">
@@ -102,60 +98,77 @@ export default function Header({ activeTab, setActiveTab, profile }) {
                 <i data-lucide="download"></i> Resume
               </a>
             )}
-            <button id="mobile-nav-toggle" aria-label="Toggle navigation menu" onClick={toggleMenu}>
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+            >
+              {theme === 'dark' ? (
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              )}
+            </button>
+            <button
+              id="mobile-nav-toggle"
+              type="button"
+              aria-label={menuActive ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={menuActive}
+              aria-controls="mobile-menu"
+              onClick={toggleMenu}
+            >
               <i data-lucide={menuActive ? 'x' : 'menu'}></i>
             </button>
           </div>
         </div>
       </header>
 
-      <div id="mobile-menu" className={`mobile-menu ${menuActive ? 'active' : ''}`}>
-        <ul>
-          <li>
-            <a 
-              href="#" 
-              className={`mobile-link ${activeTab === 'home' ? 'active-tab' : ''}`}
-              onClick={(e) => { e.preventDefault(); handleTabClick('home'); }}
-            >
-              Home
-            </a>
-          </li>
-          <li>
-            <a 
-              href="#" 
-              className={`mobile-link ${activeTab === 'product' ? 'active-tab' : ''}`}
-              onClick={(e) => { e.preventDefault(); handleTabClick('product'); }}
-            >
-              Product
-            </a>
-          </li>
-          <li>
-            <a 
-              href="#" 
-              className={`mobile-link ${activeTab === 'learning' ? 'active-tab' : ''}`}
-              onClick={(e) => { e.preventDefault(); handleTabClick('learning'); }}
-            >
-              Learning
-            </a>
-          </li>
-          <li>
-            <a 
-              href="#" 
-              className={`mobile-link ${activeTab === 'github' ? 'active-tab' : ''}`}
-              onClick={(e) => { e.preventDefault(); handleTabClick('github'); }}
-            >
-              GitHub
-            </a>
-          </li>
-          {activeTab === 'home' && (
-            <li>
-              <a href={resumeUrl} download={resumeUrl} className="btn btn-secondary btn-full mt-4" onClick={closeMenu}>
-                <i data-lucide="download"></i> Download Resume
+      {/* Mobile side navigation: dimmed backdrop + drawer. Tap outside or press Esc to close. */}
+      <div
+        className={`mobile-backdrop ${menuActive ? 'active' : ''}`}
+        onClick={closeMenu}
+        aria-hidden="true"
+      />
+      <aside
+        id="mobile-menu"
+        className={`mobile-menu ${menuActive ? 'active' : ''}`}
+        aria-label="Site navigation"
+        aria-hidden={!menuActive}
+      >
+        <p className="mobile-menu-label">Menu</p>
+        <ul className="mobile-nav-list">
+          {NAV_ITEMS.map((item) => (
+            <li key={item.id}>
+              <a
+                href="#"
+                className={`mobile-link ${activeTab === item.id ? 'active-tab' : ''}`}
+                aria-current={activeTab === item.id ? 'page' : undefined}
+                tabIndex={menuActive ? 0 : -1}
+                onClick={(e) => { e.preventDefault(); handleTabClick(item.id); }}
+              >
+                <span className="mobile-link-icon"><i data-lucide={item.icon}></i></span>
+                <span className="mobile-link-text">{item.label}</span>
+                <i data-lucide="chevron-right" className="mobile-link-arrow"></i>
               </a>
             </li>
-          )}
+          ))}
         </ul>
-      </div>
+        {activeTab === 'home' && (
+          <div className="mobile-menu-footer">
+            <a
+              href={resumeUrl}
+              download={resumeUrl}
+              className="btn btn-primary btn-full"
+              tabIndex={menuActive ? 0 : -1}
+              onClick={closeMenu}
+            >
+              <i data-lucide="download"></i> Download Resume
+            </a>
+          </div>
+        )}
+      </aside>
     </>
   );
 }

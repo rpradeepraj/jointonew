@@ -43,7 +43,7 @@
 
 .github-profile-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(99, 102, 241, 0.2);
+  border-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
 }
 
 .github-profile-left {
@@ -96,8 +96,8 @@
 }
 
 .github-stat-item {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 7.5%, transparent);
   border-radius: var(--radius-md);
   padding: 1.5rem;
   display: flex;
@@ -107,15 +107,15 @@
 }
 
 .github-stat-item:hover {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 15%, transparent);
 }
 
 .github-stat-icon {
   width: 48px;
   height: 48px;
   border-radius: var(--radius-sm);
-  background: rgba(99, 102, 241, 0.1);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
   color: var(--color-primary);
   display: flex;
   align-items: center;
@@ -123,17 +123,17 @@
 }
 
 .github-stat-icon.cyan {
-  background: rgba(6, 182, 212, 0.1);
+  background: color-mix(in srgb, var(--color-secondary) 10%, transparent);
   color: var(--color-secondary);
 }
 
 .github-stat-icon.purple {
-  background: rgba(168, 85, 247, 0.1);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
   color: var(--color-accent);
 }
 
 .github-stat-icon.emerald {
-  background: rgba(16, 185, 129, 0.1);
+  background: color-mix(in srgb, var(--color-success) 10%, transparent);
   color: var(--color-success);
 }
 
@@ -256,7 +256,7 @@
   background: var(--bg-glass);
   border: 1px solid var(--border-glass);
   color: var(--text-secondary);
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--font-heading);
   font-size: 0.95rem;
   font-weight: 700;
   padding: 0.6rem 1.5rem;
@@ -287,8 +287,8 @@
 }
 
 .github-filter-pill {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 7.5%, transparent);
   color: var(--text-muted);
   font-size: 0.82rem;
   font-weight: 600;
@@ -300,11 +300,11 @@
 
 .github-filter-pill:hover {
   color: var(--text-secondary);
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: color-mix(in srgb, var(--ink) 15%, transparent);
 }
 
 .github-filter-pill.active {
-  background: rgba(99, 102, 241, 0.1);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
   color: var(--color-primary);
   border-color: var(--color-primary);
 }
@@ -405,17 +405,17 @@
 }
 
 .github-timeline-badge.commit {
-  background: rgba(99, 102, 241, 0.1);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
   color: var(--color-primary);
 }
 
 .github-timeline-badge.review {
-  background: rgba(6, 182, 212, 0.1);
+  background: color-mix(in srgb, var(--color-secondary) 10%, transparent);
   color: var(--color-secondary);
 }
 
 .github-timeline-badge.collab {
-  background: rgba(168, 85, 247, 0.1);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
   color: var(--color-accent);
 }
 
@@ -429,10 +429,12 @@
   max-width: 820px;
   margin: 1.5rem auto;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  background: rgba(0, 0, 0, 0.15);
+  background: var(--surface-sunken);
   padding: 1.5rem;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.03);
+  border: 1px solid color-mix(in srgb, var(--ink) 4.5%, transparent);
+  overflow-x: auto; /* small phones: scroll the calendar inside its box */
+  -webkit-overflow-scrolling: touch;
 }
 
 .github-calendar-months {
@@ -479,7 +481,7 @@
   width: 11px;
   height: 11px;
   border-radius: 2px;
-  background-color: #161b22; /* Level 0 */
+  background-color: var(--cal-0); /* Level 0 */
   transition: transform 0.15s cubic-bezier(0.165, 0.84, 0.44, 1), background-color 0.2s ease;
   flex-shrink: 0;
 }
@@ -487,10 +489,10 @@
 .github-calendar-square:hover {
   transform: scale(1.4);
   z-index: 5;
-  box-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 0 1px var(--border-strong);
 }
 
-.github-calendar-square.level-1 { background-color: #0e4429; }
-.github-calendar-square.level-2 { background-color: #006d32; }
-.github-calendar-square.level-3 { background-color: #26a641; }
-.github-calendar-square.level-4 { background-color: #39d353; }
+.github-calendar-square.level-1 { background-color: var(--cal-1); }
+.github-calendar-square.level-2 { background-color: var(--cal-2); }
+.github-calendar-square.level-3 { background-color: var(--cal-3); }
+.github-calendar-square.level-4 { background-color: var(--cal-4); }

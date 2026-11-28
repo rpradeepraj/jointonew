@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import SafeImage, { storeImageFallbacks } from '../../../../components/SafeImage';
+import QuantityStepper from './QuantityStepper';
 
-export default function StoreProductCard({ product, onAddToCart }) {
-  const { name, description, category, image, price, sizes, prices, ingredients, isBestseller } = product;
+export default function StoreProductCard({ product, getQuantity, onAddToCart, onUpdateQuantity, t = (s) => s }) {
+  const { id, name, description, category, image, price, sizes, prices, ingredients, isBestseller } = product;
   const [selectedSizeIdx, setSelectedSizeIdx] = useState(0);
 
   // Get current active price based on size index
@@ -13,78 +15,77 @@ export default function StoreProductCard({ product, onAddToCart }) {
     setSelectedSizeIdx(index);
   };
 
-  const handleAddToCartClick = (e) => {
-    e.stopPropagation();
-    onAddToCart(product, activeSize, activePrice);
-  };
+  const quantity = getQuantity ? getQuantity(activeSize) : 0;
+
+  const hasSizes = sizes && sizes.length > 1;
+  const shownIngredients = (ingredients || []).filter(
+    (ing) => ing && ing.toLowerCase() !== String(name).toLowerCase()
+  );
 
   return (
-    <div className="store-product-card card-hover">
-      {/* Product Image Panel */}
+    <article className="store-product-card">
+      {/* Photo */}
       <div className="store-product-img-wrapper">
-        <img 
-          src={image} 
-          alt={name} 
-          className="store-product-img" 
+        <SafeImage
+          src={image}
+          fallbacks={storeImageFallbacks(id)}
+          alt={name}
+          className="store-product-img"
           loading="lazy"
         />
         {isBestseller && (
-          <span className="store-bestseller-badge">Bestseller</span>
+          <span className="store-bestseller-badge">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            {t("Bestseller")}
+          </span>
         )}
+        {category && <span className="store-product-category">{t(category)}</span>}
       </div>
 
-      {/* Product Content Details */}
+      {/* Details */}
       <div className="store-product-info">
         <h3 className="store-product-title">{name}</h3>
-        <p className="store-product-desc">{description}</p>
+        <p className="store-product-desc" title={description}>{description}</p>
 
-        {/* Ingredients list tags */}
-        {ingredients && ingredients.length > 0 && (
-          <div className="store-ingredients-box">
-            <span className="store-ingredients-label">Ingredients:</span>
-            <div className="store-ingredients-tags">
-              {ingredients.map((ing, index) => (
-                <span key={index} className="store-ingredient-tag">{ing}</span>
-              ))}
-            </div>
+        {shownIngredients.length > 0 && (
+          <p className="store-product-contains">
+            <span>{t("Contains")}:</span> {shownIngredients.join(', ')}
+          </p>
+        )}
+
+        {/* Portion: segmented control */}
+        {hasSizes && (
+          <div className="store-size-seg" role="radiogroup" aria-label={t("Select Portion")}>
+            {sizes.map((size, index) => (
+              <button
+                key={size}
+                type="button"
+                role="radio"
+                aria-checked={index === selectedSizeIdx}
+                className={index === selectedSizeIdx ? 'active' : ''}
+                onClick={(e) => handleSizeClick(e, index)}
+              >
+                {size}
+              </button>
+            ))}
           </div>
         )}
 
-        <div className="store-card-divider"></div>
-
-        {/* Portion size selector pills */}
-        {sizes && sizes.length > 1 && (
-          <div className="store-size-selector">
-            <p className="size-selector-label">Select Portion</p>
-            <div className="store-size-pills">
-              {sizes.map((size, index) => (
-                <button
-                  key={index}
-                  className={`store-size-pill ${index === selectedSizeIdx ? 'active' : ''}`}
-                  onClick={(e) => handleSizeClick(e, index)}
-                >
-                  {size}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Footer Pricing & CTA */}
+        {/* Price + add */}
         <div className="store-card-footer">
           <div className="store-price-container">
-            <span className="currency-symbol">₹</span>
-            <span className="store-price-amt">{activePrice}</span>
+            <span className="store-price-amt">₹{activePrice}</span>
+            <span className="store-price-unit">{t("for")} {activeSize}</span>
           </div>
-          <button 
-            className="btn btn-small btn-add-cart" 
-            onClick={handleAddToCartClick}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '5px' }}><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-            Add
-          </button>
+          <QuantityStepper
+            quantity={quantity}
+            onAdd={() => onAddToCart(activeSize, activePrice)}
+            onChange={(qty) => onUpdateQuantity(activeSize, qty)}
+            addLabel={t("Add")}
+            itemLabel={`${name} (${activeSize})`}
+          />
         </div>
       </div>
-    </div>
+    </article>
   );
 }

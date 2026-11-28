@@ -1,42 +1,52 @@
 import { useState, useEffect } from 'react';
+import { readStored, writeStored } from '../../../../utils/storage';
+
+const CART_KEY = 'j2n_store_cart';
+
+function loadCart() {
+  const saved = readStored(CART_KEY, []);
+  return Array.isArray(saved) ? saved : [];
+}
 
 export function useCart() {
-  const [cartItems, setCartItems] = useState(() => {
-    const saved = localStorage.getItem('j2n_store_cart');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [cartItems, setCartItems] = useState(loadCart);
   const [cartOpen, setCartOpen] = useState(false);
 
-  // Sync cart items with localStorage
   useEffect(() => {
-    localStorage.setItem('j2n_store_cart', JSON.stringify(cartItems));
+    writeStored(CART_KEY, cartItems);
   }, [cartItems]);
 
+  // `product` must carry the English name; the Tamil name is kept
+  // separately for display so the order message stays in one language.
   const addToCart = (product, size, price) => {
     setCartItems((prevItems) => {
-      const existingIdx = prevItems.findIndex(
-        (item) => item.id === product.id && item.size === size
-      );
-
-      if (existingIdx > -1) {
-        const nextItems = [...prevItems];
-        nextItems[existingIdx].quantity += 1;
-        return nextItems;
-      } else {
-        return [
-          ...prevItems,
-          {
-            id: product.id,
-            name: product.name,
-            size: size,
-            price: price,
-            image: product.image,
-            quantity: 1
-          }
-        ];
+      const exists = prevItems.some((item) => item.id === product.id && item.size === size);
+      if (exists) {
+        return prevItems.map((item) =>
+          item.id === product.id && item.size === size
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
       }
+      return [
+        ...prevItems,
+        {
+          id: product.id,
+          name: product.name,
+          nameTa: product.nameTa || '',
+          size,
+          price,
+          image: product.image,
+          quantity: 1
+        }
+      ];
     });
-    setCartOpen(true);
+  };
+
+  const removeItem = (productId, size) => {
+    setCartItems((prevItems) =>
+      prevItems.filter((item) => !(item.id === productId && item.size === size))
+    );
   };
 
   const updateQuantity = (productId, size, quantity) => {
@@ -46,24 +56,12 @@ export function useCart() {
     }
     setCartItems((prevItems) =>
       prevItems.map((item) =>
-        item.id === productId && item.size === size
-          ? { ...item, quantity }
-          : item
+        item.id === productId && item.size === size ? { ...item, quantity } : item
       )
     );
   };
 
-  const removeItem = (productId, size) => {
-    setCartItems((prevItems) =>
-      prevItems.filter((item) => !(item.id === productId && item.size === size))
-    );
-  };
-
-  const clearCart = (confirmMsg = "Are you sure you want to clear your cart?") => {
-    if (window.confirm(confirmMsg)) {
-      setCartItems([]);
-    }
-  };
+  const clearCart = () => setCartItems([]);
 
   const totalItemsCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 

@@ -75,6 +75,8 @@ export async function fetchStoreProductsFromSheet(customSheetId = "") {
     if (clean === "imageurl" || clean === "imagelink" || clean === "image" || clean === "img") return "image";
     if (clean === "bestseller" || clean === "isbestseller" || clean === "popular") return "isbestseller";
     if (clean === "price" || clean === "rate") return "price";
+    if (clean === "nameta" || clean === "tamilname") return "nameTa";
+    if (clean === "descriptionta" || clean === "descta" || clean === "tamildescription") return "descriptionTa";
     return clean;
   });
   

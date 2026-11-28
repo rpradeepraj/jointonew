@@ -1,230 +1,206 @@
-import React, { useState, useEffect } from 'react';
-import ProductCard from './ProductCard';
+import React, { useState, useEffect, useMemo } from 'react';
+import ProductCard, { ProductSpotlight } from './ProductCard';
 import { fetchProductsFromSheet } from '../services/sheetService';
 import { GOOGLE_SHEET_CONFIG } from '../mock/productsData';
+import { readStored, writeStored } from '../utils/storage';
 import '../features/product/product.css';
 
-export default function ProductSection({ onSelectStore }) {
+// Search & category filters only appear once the list is long enough to need them.
+const FILTER_THRESHOLD = 4;
+
+// Photos: Unsplash (free to use under the Unsplash License), stored in public/images/products.
+const CONVERTER_IMAGES = ['converter-1.jpg', 'converter-2.jpg', 'converter-3.jpg']
+  .map((f) => `${import.meta.env.BASE_URL}images/products/${f}`);
+
+export default function ProductSection({ onSelectStore, onOpenConverter }) {
   const [products, setProducts] = useState([]);
-  const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
-  
-  // Google Sheets configurations
-  const [sheetId, setSheetId] = useState(localStorage.getItem('j2n_sheet_id') || GOOGLE_SHEET_CONFIG.spreadsheetId);
+
+  // Google Sheet data source (owner setting, tucked away at the bottom)
+  const [sheetId, setSheetId] = useState(() => readStored('j2n_sheet_id', '') || GOOGLE_SHEET_CONFIG.spreadsheetId);
   const [sheetEnabled, setSheetEnabled] = useState(() => {
-    const saved = localStorage.getItem('j2n_sheet_enabled');
-    return saved !== null ? saved === 'true' : GOOGLE_SHEET_CONFIG.enabled;
+    const saved = readStored('j2n_sheet_enabled', null);
+    return typeof saved === 'boolean' ? saved : GOOGLE_SHEET_CONFIG.enabled;
   });
   const [showConfig, setShowConfig] = useState(false);
+  const [configMsg, setConfigMsg] = useState('');
 
-  // Load products when configurations change
   useEffect(() => {
+    let cancelled = false;
     async function loadData() {
       setLoading(true);
       try {
-        const data = await fetchProductsFromSheet(sheetEnabled ? sheetId : "");
-        setProducts(data);
+        const data = await fetchProductsFromSheet(sheetEnabled ? sheetId : '');
+        if (!cancelled) setProducts(data);
       } catch (err) {
-        console.error("Error loading products:", err);
+        console.error('Error loading products:', err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
     loadData();
+    return () => { cancelled = true; };
   }, [sheetId, sheetEnabled]);
 
-  // Handle Search & Filter logic
-  useEffect(() => {
-    let result = products;
+  // Unit Converter: a product of its own, shown with the same card design as the store.
+  const converter = useMemo(() => (onOpenConverter ? {
+    id: 'unit-converter',
+    title: 'Unit Converter',
+    subtitle: 'Land & floor area, length and plot area',
+    description: 'Convert sq ft, sq m, cents, grounds, acres and 20+ more units, or work out a plot\'s area from its length and width.',
+    images: CONVERTER_IMAGES,
+    tags: ['React', '26 units', 'Indian land units', 'Shareable links'],
+    features: ['Indian land units (cent, ground, guntha, ankanam)', 'Plot area from length × width', 'Shareable conversion links', 'Recent conversions saved'],
+    action: { label: 'Open Converter', onClick: onOpenConverter }
+  } : null), [onOpenConverter]);
 
-    // Apply category filter
-    if (activeCategory !== 'All') {
-      result = result.filter(
-        (p) => p.category && p.category.toLowerCase() === activeCategory.toLowerCase()
-      );
-    }
-
-    // Apply search filter
-    if (searchTerm.trim()) {
-      const term = searchTerm.toLowerCase();
-      result = result.filter(
-        (p) =>
-          (p.title && p.title.toLowerCase().includes(term)) ||
-          (p.subtitle && p.subtitle.toLowerCase().includes(term)) ||
-          (p.description && p.description.toLowerCase().includes(term)) ||
-          (p.tags && p.tags.some((t) => t.toLowerCase().includes(term))) ||
-          (p.category && p.category.toLowerCase().includes(term))
-      );
-    }
-
-    setFilteredProducts(result);
-  }, [searchTerm, activeCategory, products]);
-
-  // Extract unique categories dynamically
+  const featured = products.find((p) => p.isFeatured) || products[0];
+  const others = products.filter((p) => p !== featured);
+  const totalCount = products.length + (converter ? 1 : 0);
+  const showFilters = products.length > FILTER_THRESHOLD;
   const categories = ['All', ...new Set(products.map((p) => p.category).filter(Boolean))];
 
+  const filteredOthers = useMemo(() => {
+    if (!showFilters) return others;
+    const term = searchTerm.trim().toLowerCase();
+    return [featured, ...others].filter((p) => {
+      if (!p) return false;
+      if (activeCategory !== 'All' && p.category?.toLowerCase() !== activeCategory.toLowerCase()) return false;
+      if (!term) return true;
+      return [p.title, p.subtitle, p.description, p.category, ...(p.tags || [])]
+        .some((v) => v && v.toLowerCase().includes(term));
+    });
+  }, [showFilters, others, featured, searchTerm, activeCategory]);
+
   const handleToggleSheet = () => {
-    const nextVal = !sheetEnabled;
-    setSheetEnabled(nextVal);
-    localStorage.setItem('j2n_sheet_enabled', String(nextVal));
+    const next = !sheetEnabled;
+    setSheetEnabled(next);
+    writeStored('j2n_sheet_enabled', next);
   };
 
   const handleSaveSheetId = (e) => {
     e.preventDefault();
     const inputId = e.target.elements.sheetIdInput.value.trim();
     setSheetId(inputId);
-    localStorage.setItem('j2n_sheet_id', inputId);
-    alert("Google Sheet ID updated and saved locally! Fetching updated data...");
+    writeStored('j2n_sheet_id', inputId);
+    setConfigMsg('Saved on this device — loading products from your sheet…');
   };
 
   return (
-    <section id="products-section" className="section-padding section-alt">
+    <section id="products-section" className="pd-page">
       <div className="container">
-        
-        {/* Section Header */}
-        <div className="section-header text-center">
-          <span className="section-tag">Innovations</span>
-          <h2 className="section-title">SaaS Products & Websites</h2>
-          <p className="section-intro">
-            A directory of full-stack SaaS portals, geospatial dashboards, and custom e-commerce integrations powered by modern tech stacks.
-          </p>
-          <div className="title-underline"></div>
-        </div>
-
-        {/* Dynamic Controls / Filter panel */}
-        <div className="product-controls">
-          
-          {/* Quick Google Sheet Info Button */}
-          <div className="text-center" style={{ marginBottom: '-0.5rem' }}>
-            <button 
-              className="btn btn-secondary btn-small"
-              onClick={() => setShowConfig(!showConfig)}
-              style={{ padding: '0.4rem 0.85rem', fontSize: '0.78rem' }}
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '4px', verticalAlign: 'middle' }}><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="3" x2="21" y1="9" y2="9"/><line x1="9" x2="9" y1="21" y2="9"/></svg>
-              {showConfig ? "Hide Google Sheet Config" : "Connect Google Sheet"}
-            </button>
+        {/* Header */}
+        <div className="pd-header">
+          <div className="pd-header-text">
+            <span className="pd-eyebrow">
+              <span className="pd-eyebrow-dot" aria-hidden="true" />
+              Designed &amp; built by Pradeep
+            </span>
+            <h1 className="pd-title">My Products</h1>
+            <p className="pd-subtitle">Real, working apps you can open and use today — from an online vegetable store to everyday utilities.</p>
           </div>
-
-          {/* Google Sheets Connection Details */}
-          {showConfig && (
-            <div className="sheet-config-panel reveal active">
-              <div className="sheet-config-header">
-                <span className="sheet-config-title">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                  Google Spreadsheet Data Source
-                </span>
-                <button 
-                  className={`btn btn-small ${sheetEnabled ? 'btn-primary' : 'btn-secondary'}`}
-                  onClick={handleToggleSheet}
-                  style={{ padding: '0.3rem 0.7rem', fontSize: '0.75rem' }}
-                >
-                  {sheetEnabled ? "Sync Enabled" : "Sync Disabled (Using Mock)"}
-                </button>
-              </div>
-              <div className="sheet-config-body">
-                <p>
-                  You can manage all portfolio products directly from your own Google Sheet. 
-                  Make sure your spreadsheet is shared as <strong>"Anyone with link can view"</strong>, copy its ID, and paste it below.
-                </p>
-                <form onSubmit={handleSaveSheetId} className="sheet-input-row">
-                  <input 
-                    type="text" 
-                    name="sheetIdInput" 
-                    className="sheet-id-input"
-                    placeholder="Enter Google Spreadsheet ID (e.g. 1-W4m-q_...)" 
-                    defaultValue={sheetId}
-                    required
-                  />
-                  <button type="submit" className="btn btn-secondary btn-small" style={{ padding: '0.5rem 1rem' }}>
-                    Save & Load
-                  </button>
-                </form>
-                <p style={{ fontSize: '0.75rem', marginTop: '0.5rem', color: 'var(--text-muted)' }}>
-                  Headers required: <code>id, title, subtitle, description, category, pricing, link, images, tags, features, isFeatured</code>
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Search Bar */}
-          <div className="product-search-wrapper">
-            <input
-              type="text"
-              className="product-search-input"
-              placeholder="Search SaaS applications by title, tags, or features..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-            <svg 
-              className="search-icon-svg" 
-              xmlns="http://www.w3.org/2000/svg" 
-              width="20" 
-              height="20" 
-              viewBox="0 0 24 24" 
-              fill="none" 
-              stroke="currentColor" 
-              strokeWidth="2" 
-              strokeLinecap="round" 
-              strokeLinejoin="round"
-            >
-              <circle cx="11" cy="11" r="8"/>
-              <path d="m21 21-4.3-4.3"/>
-            </svg>
-          </div>
-
-          {/* Category Filter Pills */}
-          {!loading && categories.length > 1 && (
-            <div className="product-filters">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  className={`filter-btn ${activeCategory === cat ? 'active' : ''}`}
-                  onClick={() => setActiveCategory(cat)}
-                >
-                  {cat}
-                </button>
-              ))}
+          {!loading && (
+            <div className="pd-stat">
+              <span className="pd-stat-value">{totalCount}</span>
+              <span className="pd-stat-label">{totalCount === 1 ? 'Product' : 'Products'}</span>
             </div>
           )}
         </div>
 
-        {/* Loading Spinner */}
         {loading ? (
-          <div className="product-loading-container">
-            <div className="spinner"></div>
-            <p style={{ color: 'var(--text-secondary)' }}>Retrieving SaaS products directory...</p>
+          <div className="pd-loading">
+            <div className="spinner" style={{ borderTopColor: 'var(--color-primary)' }}></div>
+            <p>Loading products…</p>
           </div>
         ) : (
           <>
-            {/* Products Grid */}
-            {filteredProducts.length > 0 ? (
-              <div className="products-grid">
-                {filteredProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} onSelect={onSelectStore} />
-                ))}
+            {/* Spotlight */}
+            {featured && !showFilters && <ProductSpotlight product={featured} onSelect={onSelectStore} />}
+
+            {converter && <ProductSpotlight product={converter} badge={null} />}
+
+            {/* Optional search + filters for long lists */}
+            {showFilters && (
+              <div className="pd-controls">
+                <div className="pd-search">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input
+                    type="search"
+                    placeholder="Search products by name, tag or feature…"
+                    aria-label="Search products"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+                <div className="pd-filters" role="group" aria-label="Filter by category">
+                  {categories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      className={`pd-filter ${activeCategory === cat ? 'active' : ''}`}
+                      aria-pressed={activeCategory === cat}
+                      onClick={() => setActiveCategory(cat)}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
               </div>
-            ) : (
-              /* Empty state */
-              <div className="no-products-found glass-card">
-                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--text-muted)', marginBottom: '1rem' }}><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
-                <h3>No Products Found</h3>
-                <p>We couldn't find any SaaS applications matching "{searchTerm}". Try clearing your filters or search terms.</p>
-                {searchTerm && (
-                  <button 
-                    className="btn btn-secondary btn-small" 
-                    onClick={() => { setSearchTerm(''); setActiveCategory('All'); }}
-                    style={{ marginTop: '1.25rem' }}
-                  >
-                    Reset Search
-                  </button>
-                )}
+            )}
+
+            {/* Grid */}
+            {filteredOthers.length > 0 && (
+              <>
+                <h2 className="pd-grid-title">{showFilters ? 'All products' : 'More products'}</h2>
+                <div className="pd-grid">
+                  {filteredOthers.map((p) => (
+                    <ProductCard key={p.id} product={p} onSelect={onSelectStore} />
+                  ))}
+                </div>
+              </>
+            )}
+
+            {showFilters && filteredOthers.length === 0 && (
+              <div className="pd-empty">
+                <h3>No products found</h3>
+                <p>Nothing matches “{searchTerm}”. Try a different search or category.</p>
+                <button type="button" className="btn btn-secondary btn-small" onClick={() => { setSearchTerm(''); setActiveCategory('All'); }}>
+                  Reset filters
+                </button>
               </div>
             )}
           </>
         )}
+
+        {/* Owner setting: data source */}
+        <div className="pd-source">
+          <button type="button" className="pd-source-link" onClick={() => setShowConfig((v) => !v)} aria-expanded={showConfig}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+            Data source: {sheetEnabled && sheetId ? 'Google Sheet' : 'built-in list'} · {showConfig ? 'Hide settings' : 'Connect Google Sheet'}
+          </button>
+
+          {showConfig && (
+            <div className="pd-source-panel">
+              <div className="pd-source-head">
+                <strong>Google Sheet data source</strong>
+                <button type="button" className={`btn btn-small ${sheetEnabled ? 'btn-primary' : 'btn-secondary'}`} onClick={handleToggleSheet}>
+                  {sheetEnabled ? 'Sync on' : 'Sync off'}
+                </button>
+              </div>
+              <p>Manage products from your own Google Sheet. Share it as <strong>“Anyone with the link can view”</strong>, then paste its ID below.</p>
+              <form onSubmit={handleSaveSheetId} className="pd-source-form">
+                <input type="text" name="sheetIdInput" placeholder="Google Spreadsheet ID" defaultValue={sheetId} required aria-label="Google Spreadsheet ID" />
+                <button type="submit" className="btn btn-secondary btn-small">Save &amp; load</button>
+              </form>
+              {configMsg && <p className="pd-source-msg" role="status">{configMsg}</p>}
+              <p className="pd-source-hint">
+                Columns: <code>id, title, subtitle, description, category, pricing, link, images, tags, features, isFeatured</code>
+              </p>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

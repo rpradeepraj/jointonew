@@ -1,9 +1,9 @@
 /* --- FOOTER --- */
 footer {
-  border-top: 1px solid var(--border-glass);
-  background: var(--bg-primary);
+  border-top: 3px solid var(--color-primary);
+  background: var(--footer-bg);
   padding: 2.5rem 0;
-  color: var(--text-muted);
+  color: var(--footer-text);
   font-size: 0.9rem;
 }
 

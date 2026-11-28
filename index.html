@@ -3,10 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8fafc">
+  <!-- Apply the saved light/dark choice before first paint (no flash) -->
+  <script>
+    try {
+      var t = JSON.parse(localStorage.getItem('j2n_theme'));
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
   <title>Join2New | Pradeep Raj R | Senior Software Engineer - React, React Native & ColdFusion</title>
   
   <!-- SEO Meta Tags -->
-  <meta name="description" content="Join2New - Portfolio & resume of Pradeep Raj R, Senior Software Engineer from Kovilpatti. Specialized in React.js, React Native, Adobe ColdFusion, and GIS mapping solutions.">
+  <meta name="description" content="Join2New - Portfolio & resume of Pradeep Raj R, Senior Software Engineer with 6+ years of experience in React.js, React Native, Adobe ColdFusion, and GIS mapping for government-scale platforms.">
   <meta name="keywords" content="join2new, joinnew, join to new, join two new, pradeepraj, kovilpatti, pradeep, Pradeep Raj R, Pradeep Raj portfolio, Pradeep Raj resume, Pradeep Raj website, Pradeep Raj Kovilpatti, Senior Software Engineer, React.js Developer, React Native Developer, ColdFusion Developer, GIS Developer, Chennai Developer, Hire App Developer, Kovilpatti Developer, Software Engineer Chennai, Founding Engineer, app developer portfolio, full stack engineer resume">
   <meta name="author" content="Pradeep Raj R">
   
@@ -19,7 +27,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>

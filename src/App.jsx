@@ -2,21 +2,29 @@ import React, { useState, useEffect } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import Developer from './developer/Developer';
-import ComingSoon from './components/ComingSoon';
 import ProductSection from './components/ProductSection';
 import StoreView from './features/product/ecommerce/components/StoreView';
-import GithubSection from './features/github/GithubSection';
+import ConverterView from './features/tools/unit-converter/components/ConverterView';
 
 
 // Global Scroll Reveal CSS
 import './features/scroll-reveal/scroll-reveal.css';
 
+function readUrlState() {
+  const params = new URLSearchParams(window.location.search);
+  // Only these tabs exist; old links (e.g. ?tab=github, ?tab=learning) fall back to Home.
+  // The Unit Converter is a product now: old ?tab=tools links open it under Product.
+  const requested = params.get('tab');
+  if (requested === 'tools') return { tab: 'product', store: false, converter: true };
+  const tab = ['home', 'product'].includes(requested) ? requested : 'home';
+  const view = tab === 'product' ? params.get('view') : null;
+  return { tab, store: view === 'store', converter: view === 'converter' };
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState(() => {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('tab') || 'home';
-  });
-  const [viewStore, setViewStore] = useState(false);
+  const [activeTab, setActiveTab] = useState(() => readUrlState().tab);
+  const [viewStore, setViewStore] = useState(() => readUrlState().store);
+  const [viewConverter, setViewConverter] = useState(() => readUrlState().converter);
   const [profile, setProfile] = useState(null);
 
   // Fetch live profile details on mount
@@ -38,6 +46,7 @@ export default function App() {
   useEffect(() => {
     if (activeTab !== 'product') {
       setViewStore(false);
+      setViewConverter(false);
     }
   }, [activeTab]);
 
@@ -47,23 +56,36 @@ export default function App() {
       window.lucide.createIcons();
     }
 
-    // Update URL query parameters based on activeTab
+    // Mirror ?tab= and ?view=store into the URL so refresh / back work.
+    // Only push when the URL actually changes, so back/forward don't loop.
     const params = new URLSearchParams(window.location.search);
     if (activeTab === 'home') {
       params.delete('tab');
     } else {
       params.set('tab', activeTab);
     }
+    if (viewStore && activeTab === 'product') {
+      params.set('view', 'store');
+    } else if (viewConverter && activeTab === 'product') {
+      params.set('view', 'converter');
+    } else {
+      params.delete('view');
+    }
     const newSearch = params.toString();
     const newUrl = window.location.pathname + (newSearch ? '?' + newSearch : '') + window.location.hash;
-    window.history.pushState(null, '', newUrl);
-  }, [activeTab]);
+    const currentUrl = window.location.pathname + window.location.search + window.location.hash;
+    if (newUrl !== currentUrl) {
+      window.history.pushState(null, '', newUrl);
+    }
+  }, [activeTab, viewStore, viewConverter]);
 
   useEffect(() => {
     // Listen for back/forward navigation
     const handlePopState = () => {
-      const params = new URLSearchParams(window.location.search);
-      setActiveTab(params.get('tab') || 'home');
+      const { tab, store, converter } = readUrlState();
+      setActiveTab(tab);
+      setViewStore(store);
+      setViewConverter(converter);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -71,11 +93,6 @@ export default function App() {
 
   return (
     <>
-      {/* Background Blobs for Visual Aesthetics */}
-      <div className="bg-glow blob-1"></div>
-      <div className="bg-glow blob-2"></div>
-      <div className="bg-glow blob-3"></div>
-
       {!viewStore && <Header activeTab={activeTab} setActiveTab={setActiveTab} profile={profile} />}
       <main>
         {activeTab === 'home' ? (
@@ -86,14 +103,15 @@ export default function App() {
         ) : activeTab === 'product' ? (
           viewStore ? (
             <StoreView onBack={() => setViewStore(false)} />
+          ) : viewConverter ? (
+            <ConverterView onBack={() => { setViewConverter(false); window.scrollTo({ top: 0 }); }} />
           ) : (
-            <ProductSection onSelectStore={() => setViewStore(true)} />
+            <ProductSection
+              onSelectStore={() => setViewStore(true)}
+              onOpenConverter={() => { setViewConverter(true); window.scrollTo({ top: 0 }); }}
+            />
           )
-        ) : activeTab === 'github' ? (
-          <GithubSection />
-        ) : (
-          <ComingSoon />
-        )}
+        ) : null}
       </main>
       {!viewStore && <Footer profile={profile} />}
     </>

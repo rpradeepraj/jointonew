@@ -1,10 +1,51 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { readStored, writeStored } from '../../../../utils/storage';
 
 // Tamil translation dictionary
 const TAMIL_TRANSLATIONS = {
-  "PRADEEP": "பிரதீப்",
-  "VEGETABLES": "காய்கறிகள்",
-  "Pradeep Vegetables": "பிரதீப் காய்கறிகள்",
+  "Vegetables": "காய்கறிகள்",
+  "ONLINE MART": "ஆன்லைன் மார்ட்",
+  "Vegetables Online Mart": "காய்கறிகள் ஆன்லைன் மார்ட்",
+  "Shop now": "இப்போது வாங்கவும்",
+  "Cart": "கூடை",
+  "Shop fresh cuts": "புதிய நறுக்கிய காய்கறிகள்",
+  "Details": "விவரங்கள்",
+  "Items": "பொருட்கள்",
+  "Contains": "உள்ளடக்கம்",
+  "for": "அளவு",
+  "Delivery": "விநியோகம்",
+  "Free": "இலவசம்",
+  "Pick-up only": "நேரில் மட்டும்",
+  "Total": "மொத்தம்",
+  "How would you like to receive it?": "எப்படி பெற விரும்புகிறீர்கள்?",
+  "Delivered to your door": "உங்கள் வீட்டிற்கே விநியோகம்",
+  "Collect from our facility": "எங்கள் கடையில் பெறலாம்",
+  "Contact details": "தொடர்பு விவரங்கள்",
+  "Mobile Number": "மொபைல் எண்",
+  "We will confirm your order on this WhatsApp number": "இந்த வாட்ஸ்அப் எண்ணில் உங்கள் ஆர்டரை உறுதி செய்வோம்",
+  "Delivery address": "விநியோக முகவரி",
+  "Area / Locality": "பகுதி",
+  "Pincode": "அஞ்சல் குறியீடு",
+  "optional": "விருப்பம்",
+  "Delivery slot": "விநியோக நேரம்",
+  "Pick-up slot": "பெறும் நேரம்",
+  "Morning": "காலை",
+  "Evening": "மாலை",
+  "Notes for us": "குறிப்புகள்",
+  "Opens WhatsApp with your order ready to send.": "உங்கள் ஆர்டருடன் வாட்ஸ்அப் திறக்கும்.",
+  "Please fix 1 field below": "கீழே உள்ள 1 புலத்தை சரிசெய்யவும்",
+  "Please fix the fields below": "கீழே உள்ள புலங்களை சரிசெய்யவும்",
+  "Name is too short": "பெயர் மிகவும் குறுகியது",
+  "Name is too long": "பெயர் மிகவும் நீளமானது",
+  "Use letters only in your name": "பெயரில் எழுத்துகளை மட்டும் பயன்படுத்தவும்",
+  "Please enter your mobile number": "உங்கள் மொபைல் எண்ணை உள்ளிடவும்",
+  "Add house / flat number and street": "வீடு / பிளாட் எண் மற்றும் தெருவை சேர்க்கவும்",
+  "Please enter your pincode": "அஞ்சல் குறியீட்டை உள்ளிடவும்",
+  "Pincode must be 6 digits": "அஞ்சல் குறியீடு 6 இலக்கங்கள் இருக்க வேண்டும்",
+  "We mainly deliver within Chennai (600xxx). We will confirm on WhatsApp.": "நாங்கள் பெரும்பாலும் சென்னைக்குள் (600xxx) விநியோகிக்கிறோம். வாட்ஸ்அப்பில் உறுதி செய்வோம்.",
+  "Portfolio": "போர்ட்ஃபோலியோ",
+  "Order on WhatsApp": "வாட்ஸ்அப்பில் ஆர்டர் செய்",
+  "Washed, cut & packed": "கழுவி, நறுக்கி, பேக் செய்யப்பட்டது",
   "Sambar Onion Peeled": "சின்ன வெங்காயம் (உரித்தது)",
   "Peeled Garlic": "பூண்டு (உரித்தது)",
   "Carrot Cut": "கேரட் நறுக்கியது",
@@ -81,26 +122,72 @@ const TAMIL_TRANSLATIONS = {
   "Search farm fresh cut vegetables...": "புதிய நறுக்கிய காய்கறிகளைத் தேடுக...",
   "Back to Portfolio": "போர்ட்ஃபோலியோ திரும்புக",
   "Google Sheet Loading Error": "கூகுள் ஷீட் ஏற்றுதல் பிழை",
-  "How to resolve this:": "இதை எவ்வாறு சரிசெய்வது:"
+  "How to resolve this:": "இதை எவ்வாறு சரிசெய்வது:",
+
+  // Cart & checkout
+  "Your cart is empty": "உங்கள் கூடை காலியாக உள்ளது",
+  "Choose from our farm-fresh cut vegetables to start cooking.": "சமைக்கத் தொடங்க எங்கள் புதிய நறுக்கிய காய்கறிகளைத் தேர்ந்தெடுக்கவும்.",
+  "Portion": "அளவு",
+  "each": "ஒன்றுக்கு",
+  "Remove item": "நீக்கு",
+  "Tap again to clear": "காலியாக்க மீண்டும் தட்டவும்",
+  "Continue to Checkout": "செக்அவுட் தொடரவும்",
+  "Delivery Details": "விநியோக விவரங்கள்",
+  "Back to Cart": "கூடைக்குத் திரும்பு",
+  "Order Type": "ஆர்டர் வகை",
+  "Home Delivery": "வீட்டு விநியோகம்",
+  "Self Pick-Up": "நேரில் பெற்றுக்கொள்ளுதல்",
+  "Minimum ₹199 for home delivery": "வீட்டு விநியோகத்திற்கு குறைந்தபட்சம் ₹199",
+  "Full Name": "முழு பெயர்",
+  "Phone Number": "தொலைபேசி எண்",
+  "Delivery Address": "விநியோக முகவரி",
+  "Area / Pincode": "பகுதி / அஞ்சல் குறியீடு",
+  "Preferred Slot": "விருப்பமான நேரம்",
+  "Morning (7 AM – 10 AM)": "காலை (7 – 10 மணி)",
+  "Evening (5 PM – 8 PM)": "மாலை (5 – 8 மணி)",
+  "Notes (optional)": "குறிப்புகள் (விருப்பம்)",
+  "Please enter your name": "உங்கள் பெயரை உள்ளிடவும்",
+  "Enter a valid 10-digit mobile number": "சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்",
+  "Please enter your delivery address": "உங்கள் விநியோக முகவரியை உள்ளிடவும்",
+  "Your details are saved on this device for next time.": "அடுத்த முறைக்காக உங்கள் விவரங்கள் இந்த சாதனத்தில் சேமிக்கப்படும்.",
+  "Add more for free home delivery": "இலவச வீட்டு விநியோகத்திற்கு மேலும் சேர்க்கவும்",
+  "Your order qualifies for Home Delivery in Chennai!": "உங்கள் ஆர்டர் சென்னையில் வீட்டு விநியோகத்திற்கு தகுதியானது!",
+  "items": "பொருட்கள்",
+  "Delivery Location": "விநியோக இருப்பிடம்",
+  "Use my current location": "எனது தற்போதைய இருப்பிடத்தைப் பயன்படுத்து",
+  "Detecting location…": "இருப்பிடத்தைக் கண்டறிகிறது…",
+  "Drag the pin or tap the map to adjust.": "சரிசெய்ய பின்னை இழுக்கவும் அல்லது வரைபடத்தைத் தட்டவும்.",
+  "Re-detect": "மீண்டும் கண்டறி",
+  "Remove": "நீக்கு",
+  "Delivery location map": "விநியோக இருப்பிட வரைபடம்",
+  "House / flat no., street, landmark": "வீடு / பிளாட் எண், தெரு, அடையாளம்",
+  "Your browser does not support location. Please type your address.": "உங்கள் உலாவி இருப்பிடத்தை ஆதரிக்கவில்லை. முகவரியை உள்ளிடவும்.",
+  "Location permission was denied. Please allow location access in your browser settings, or type your address.": "இருப்பிட அனுமதி மறுக்கப்பட்டது. உலாவி அமைப்புகளில் அனுமதி வழங்கவும் அல்லது முகவரியை உள்ளிடவும்.",
+  "Could not detect your location. Please check GPS / network and try again.": "இருப்பிடத்தைக் கண்டறிய முடியவில்லை. GPS / இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
+  "Getting your location took too long. Please try again.": "இருப்பிடம் பெற அதிக நேரம் ஆனது. மீண்டும் முயற்சிக்கவும்.",
+  "View Cart": "கூடையைப் பார்",
+  "added to cart": "கூடையில் சேர்க்கப்பட்டது",
+  "Loading fresh cuts inventory...": "சரக்குகளை ஏற்றுகிறது...",
+  "No Vegetables Found": "தயாரிப்புகள் இல்லை",
+  "No products matched your search. Try resetting your filters.": "நீங்கள் தேடிய பெயரில் தயாரிப்புகள் எதுவும் இல்லை. மீண்டும் தேடவும்."
 };
 
+const LANG_KEY = 'j2n_store_lang';
+
 export function useTranslation() {
-  const [lang, setLang] = useState('EN');
+  const [lang, setLang] = useState(() => (readStored(LANG_KEY, 'EN') === 'TA' ? 'TA' : 'EN'));
+
+  useEffect(() => {
+    writeStored(LANG_KEY, lang);
+    document.documentElement.lang = lang === 'TA' ? 'ta' : 'en';
+    return () => { document.documentElement.lang = 'en'; };
+  }, [lang]);
 
   const toggleLanguage = () => {
     setLang((prev) => (prev === 'EN' ? 'TA' : 'EN'));
   };
 
-  const t = (str) => {
-    if (lang === 'TA' && TAMIL_TRANSLATIONS[str]) {
-      return TAMIL_TRANSLATIONS[str];
-    }
-    return str;
-  };
+  const t = (str) => (lang === 'TA' && TAMIL_TRANSLATIONS[str]) || str;
 
-  return {
-    lang,
-    toggleLanguage,
-    t
-  };
+  return { lang, toggleLanguage, t };
 }

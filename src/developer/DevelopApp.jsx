@@ -2,14 +2,29 @@ import React, { useState, useEffect } from 'react';
 import { portfolioData } from '../mock/portfolioData';
 import '../features/develop-app/develop-app.css';
 
+const WHATSAPP_NUMBER = '918428402482';
+
+const PROJECT_TYPES = [
+  { id: 'mobile-app', label: 'Mobile App', icon: 'smartphone' },
+  { id: 'web-app', label: 'Web Portal', icon: 'globe' },
+  { id: 'gis-map', label: 'GIS & Maps', icon: 'map' },
+  { id: 'coldfusion', label: 'Backend / APIs', icon: 'server' },
+  { id: 'other', label: 'Something else', icon: 'sparkles' }
+];
+
+const PROCESS = [
+  { title: 'Share your idea', desc: 'Tell me what you want to build and who it is for.' },
+  { title: 'Free consultation', desc: 'We agree on scope, features, timeline and cost.' },
+  { title: 'Design & build', desc: 'Regular demos so you see progress every week.' },
+  { title: 'Launch & support', desc: 'Deployment, handover and help after go-live.' }
+];
+
+const TONES = ['primary', 'secondary', 'accent', 'warning'];
+const EMPTY_FORM = { name: '', email: '', appType: '', desc: '' };
+
 export default function DevelopApp() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    appType: '',
-    desc: ''
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [typeError, setTypeError] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [whatsappUrl, setWhatsappUrl] = useState('');
 
@@ -19,65 +34,36 @@ export default function DevelopApp() {
     }
   }, [submitted]);
 
-  const handleChange = (e) => {
-    const { id, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [id]: value
-    }));
-  };
+  const update = (field) => (e) => setFormData((prev) => ({ ...prev, [field]: e.target.value }));
 
-  const handleSelectChange = (e) => {
-    setFormData((prev) => ({
-      ...prev,
-      appType: e.target.value
-    }));
+  const pickType = (id) => {
+    setFormData((prev) => ({ ...prev, appType: id }));
+    setTypeError(false);
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
-
-    // Map appType key to readable labels
-    const appTypeLabels = {
-      'mobile-app': 'React Native Mobile App',
-      'web-app': 'React.js Web Portal',
-      'gis-map': 'GIS & Map Solution',
-      'coldfusion': 'ColdFusion Backend Service',
-      'other': 'Other Software Engineering'
-    };
-
-    const readableAppType = appTypeLabels[formData.appType] || formData.appType || 'Custom Application';
-
-    // Construct the dynamic WhatsApp message details
-    const message = `Hello Pradeep! I'd like to initiate a freelance application development project.
+    if (!formData.appType) {
+      setTypeError(true);
+      return;
+    }
+    const typeLabel = PROJECT_TYPES.find((t) => t.id === formData.appType)?.label || 'Custom Application';
+    const message = `Hello Pradeep! I'd like to discuss a new application project.
 
 👤 Name: ${formData.name}
 📧 Email: ${formData.email}
-📱 App Type: ${readableAppType}
-📝 Description: ${formData.desc}`;
+📱 Project type: ${typeLabel}
+📝 Details: ${formData.desc}`;
 
-    const encodedMessage = encodeURIComponent(message);
-    const link = `https://wa.me/918428402482?text=${encodedMessage}`;
+    const link = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     setWhatsappUrl(link);
-
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSubmitted(true);
-      
-      // Auto redirect to WhatsApp in a new tab
-      window.open(link, '_blank');
-    }, 1200);
+    setSubmitted(true);
+    window.open(link, '_blank', 'noopener,noreferrer');
   };
 
   const handleReset = () => {
     setSubmitted(false);
-    setFormData({
-      name: '',
-      email: '',
-      appType: '',
-      desc: ''
-    });
+    setFormData(EMPTY_FORM);
     setWhatsappUrl('');
   };
 
@@ -91,119 +77,108 @@ export default function DevelopApp() {
           <div className="title-underline"></div>
         </div>
 
-        <div className="develop-grid">
-          <div className="develop-offerings">
-            <h3>Custom Engineering Services</h3>
-            <p className="develop-intro-text">
-              I collaborate with businesses, start-ups, and clients to design, architect, and deliver custom, production-ready software solutions. Here is what we can build together:
+        {/* Services */}
+        <ul className="da-services">
+          {portfolioData.servicesData.map((service, index) => (
+            <li key={service.title} className={`da-service tone-${TONES[index % TONES.length]}`}>
+              <span className="da-service-icon" aria-hidden="true">
+                <i data-lucide={service.icon}></i>
+              </span>
+              <h3 className="da-service-title">{service.title}</h3>
+              <p className="da-service-desc">{service.desc}</p>
+            </li>
+          ))}
+        </ul>
+
+        {/* Process + form panel */}
+        <div className="da-panel">
+          <div className="da-panel-info">
+            <span className="da-panel-tag">Free project consultation</span>
+            <h3 className="da-panel-title">Have an idea? Let's build it together.</h3>
+            <p className="da-panel-text">
+              I work with businesses, start-ups and government teams to design and deliver production-ready software.
             </p>
-            
-            {portfolioData.servicesData.map((service, index) => (
-              <div key={index} className="offering-item">
-                <div className="offering-icon">
-                  <i data-lucide={service.icon}></i>
-                </div>
-                <div className="offering-text">
-                  <h4>{service.title}</h4>
-                  <p>{service.desc}</p>
-                </div>
-              </div>
-            ))}
+
+            <ol className="da-steps">
+              {PROCESS.map((step, i) => (
+                <li key={step.title}>
+                  <span className="da-step-num">{i + 1}</span>
+                  <span>
+                    <strong>{step.title}</strong>
+                    <small>{step.desc}</small>
+                  </span>
+                </li>
+              ))}
+            </ol>
           </div>
 
-          <div className="develop-cta-form glass-card">
-            <div className="cta-header">
-              <i data-lucide="messages-square" className="cta-icon"></i>
-              <h3>Get a Free Project Consultation</h3>
-              <p>Describe your app idea, and we will initialize a dynamic WhatsApp project chat containing all your configurations.</p>
-            </div>
-            
+          <div className="da-form-card">
             {!submitted ? (
-              <form id="project-form" className="cta-form" onSubmit={handleSubmit}>
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="name">Your Name *</label>
-                    <input
-                      type="text"
-                      id="name"
-                      required
-                      placeholder="John Doe"
-                      value={formData.name}
-                      onChange={handleChange}
-                    />
+              <form className="fx-form" onSubmit={handleSubmit}>
+                <h4 className="fx-form-title">Tell me about your project</h4>
+
+                <div className="fx-row">
+                  <div className="fx-field">
+                    <label htmlFor="da-name">Your name</label>
+                    <input id="da-name" type="text" required autoComplete="name" placeholder="John Doe" value={formData.name} onChange={update('name')} />
                   </div>
-                  <div className="form-group">
-                    <label htmlFor="email">Email Address *</label>
-                    <input
-                      type="email"
-                      id="email"
-                      required
-                      placeholder="john@example.com"
-                      value={formData.email}
-                      onChange={handleChange}
-                    />
+                  <div className="fx-field">
+                    <label htmlFor="da-email">Email address</label>
+                    <input id="da-email" type="email" required autoComplete="email" placeholder="john@example.com" value={formData.email} onChange={update('email')} />
                   </div>
                 </div>
-                <div className="form-group">
-                  <label htmlFor="app-type">Project Type *</label>
-                  <select
-                    id="app-type"
-                    required
-                    value={formData.appType}
-                    onChange={handleSelectChange}
-                  >
-                    <option value="" disabled>Select application type</option>
-                    <option value="mobile-app">React Native Mobile App</option>
-                    <option value="web-app">React.js Web Portal</option>
-                    <option value="gis-map">GIS & Map Solution</option>
-                    <option value="coldfusion">ColdFusion Backend Service</option>
-                    <option value="other">Other Software Engineering</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label htmlFor="desc">Project Details *</label>
+
+                <fieldset className="fx-field">
+                  <legend>Project type</legend>
+                  <div className="fx-chips" role="radiogroup">
+                    {PROJECT_TYPES.map((type) => (
+                      <label key={type.id} className={`fx-chip ${formData.appType === type.id ? 'active' : ''}`}>
+                        <input
+                          type="radio"
+                          name="da-type"
+                          value={type.id}
+                          checked={formData.appType === type.id}
+                          onChange={() => pickType(type.id)}
+                        />
+                        <i data-lucide={type.icon} aria-hidden="true"></i>
+                        {type.label}
+                      </label>
+                    ))}
+                  </div>
+                  {typeError && <p className="fx-error" role="alert">Please choose a project type.</p>}
+                </fieldset>
+
+                <div className="fx-field">
+                  <label htmlFor="da-desc">Project details</label>
                   <textarea
-                    id="desc"
+                    id="da-desc"
                     rows="4"
                     required
-                    placeholder="Describe what you want to build, target audience, key features, etc."
+                    placeholder="What do you want to build? Who will use it? Key features?"
                     value={formData.desc}
-                    onChange={handleChange}
+                    onChange={update('desc')}
                   ></textarea>
                 </div>
-                <button type="submit" className="btn btn-primary btn-full" disabled={isSubmitting}>
-                  <span className="btn-text">{isSubmitting ? 'Submitting...' : 'Initialize Project Checkout'}</span>
-                  {isSubmitting && <span className="spinner"></span>}
+
+                <button type="submit" className="btn btn-primary btn-full">
+                  <i data-lucide="message-circle"></i> Send via WhatsApp
                 </button>
+                <p className="fx-note">Opens WhatsApp with your details filled in — nothing is stored on this site.</p>
               </form>
             ) : (
-              <div id="project-success" className="form-alert success" style={{ textAlign: 'left' }}>
-                <i data-lucide="check-circle-2" style={{ color: 'var(--color-success)' }}></i>
-                <div>
-                  <h4 style={{ marginBottom: '0.5rem' }}>Project Inquiry Initialized!</h4>
-                  <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
-                    Redirecting to WhatsApp to send your specifications. If the window didn't open or was blocked, please click the button below to connect with Pradeep Raj R.
-                  </p>
-                  
-                  <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                    <a 
-                      href={whatsappUrl} 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
-                      className="btn btn-primary btn-small"
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                      Open WhatsApp Chat
-                    </a>
-                    
-                    <button 
-                      onClick={handleReset} 
-                      className="btn btn-secondary btn-small"
-                    >
-                      Fill New Form
-                    </button>
-                  </div>
+              <div className="fx-success">
+                <span className="fx-success-icon" aria-hidden="true"><i data-lucide="check"></i></span>
+                <h4>Your project details are ready!</h4>
+                <p>
+                  WhatsApp should have opened in a new tab. If it didn't, use the button below to send your details to Pradeep.
+                </p>
+                <div className="fx-success-actions">
+                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-small">
+                    <i data-lucide="message-circle"></i> Open WhatsApp
+                  </a>
+                  <button type="button" onClick={handleReset} className="btn btn-secondary btn-small">
+                    Start again
+                  </button>
                 </div>
               </div>
             )}

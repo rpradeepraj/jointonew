@@ -21,7 +21,7 @@ export default function GithubWidgets({ languagesToShow, profile }) {
                 <span style={{ color: 'var(--text-primary)' }}>{lang.name}</span>
                 <span style={{ color: getLanguageColor(idx) }}>{lang.percentage}%</span>
               </div>
-              <div style={{ height: '8px', background: 'rgba(255,255,255,0.05)', borderRadius: '4px', overflow: 'hidden' }}>
+              <div style={{ height: '8px', background: 'color-mix(in srgb, var(--ink) 7.5%, transparent)', borderRadius: '4px', overflow: 'hidden' }}>
                 <div style={{ width: `${lang.percentage}%`, height: '100%', background: getLanguageColor(idx), borderRadius: '4px' }}></div>
               </div>
             </div>
@@ -37,25 +37,25 @@ export default function GithubWidgets({ languagesToShow, profile }) {
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', height: '100%' }}>
           {/* Stat Box 1 */}
-          <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)', borderRadius: '8px', padding: '1rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+          <div style={{ background: 'color-mix(in srgb, var(--ink) 3%, transparent)', border: '1px solid color-mix(in srgb, var(--ink) 6%, transparent)', borderRadius: '8px', padding: '1rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
             <span style={{ fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-primary)' }}>{profile.public_repos * 18}+</span>
             <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '0.25rem' }}>Est. Commits</span>
           </div>
 
           {/* Stat Box 2 */}
-          <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)', borderRadius: '8px', padding: '1rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+          <div style={{ background: 'color-mix(in srgb, var(--ink) 3%, transparent)', border: '1px solid color-mix(in srgb, var(--ink) 6%, transparent)', borderRadius: '8px', padding: '1rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
             <span style={{ fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-secondary)' }}>{profile.public_repos * 2}</span>
             <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '0.25rem' }}>PR Reviews</span>
           </div>
 
           {/* Stat Box 3 */}
-          <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)', borderRadius: '8px', padding: '1rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+          <div style={{ background: 'color-mix(in srgb, var(--ink) 3%, transparent)', border: '1px solid color-mix(in srgb, var(--ink) 6%, transparent)', borderRadius: '8px', padding: '1rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
             <span style={{ fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-accent)' }}>{profile.public_gists}</span>
             <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '0.25rem' }}>Public Gists</span>
           </div>
 
           {/* Stat Box 4 */}
-          <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)', borderRadius: '8px', padding: '1rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+          <div style={{ background: 'color-mix(in srgb, var(--ink) 3%, transparent)', border: '1px solid color-mix(in srgb, var(--ink) 6%, transparent)', borderRadius: '8px', padding: '1rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
             <span style={{ fontSize: '1.75rem', fontWeight: '800', color: 'var(--color-success)' }}>100%</span>
             <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: '600', marginTop: '0.25rem' }}>Live Connection</span>
           </div>

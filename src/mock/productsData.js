@@ -1,18 +1,17 @@
 export const DEFAULT_PRODUCTS = [
   {
     id: "pradeep-vegetables",
-    title: "Pradeep Vegetables",
+    title: "Vegetables Online Mart",
     subtitle: "On-demand Fresh Vegetable & Fruits Delivery SaaS",
     description: "FSSAI-certified ready-to-cook fresh cut vegetables and fruits delivered to Chennai doorsteps. Featuring RO water washed, AC room processed ingredients without preservatives. Seamless ordering via WhatsApp and customizable portions.",
     category: "E-commerce",
     pricing: "₹199 Min Order",
     link: "#",
-    images: [
-      "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80",
-      "https://images.unsplash.com/photo-1574325131876-a7999d3d5182?auto=format&fit=crop&w=600&q=80",
-      "https://images.unsplash.com/photo-1506484381205-f7945653044d?auto=format&fit=crop&w=600&q=80"
-    ],
-    tags: ["React", "TailwindCSS", "WhatsApp API", "FSSAI Certified", "Same-Day Delivery"],
+    // Photos: Unsplash (free under the Unsplash License), stored locally in public/images/products.
+    images: ["vegetables-1.jpg", "vegetables-2.jpg", "vegetables-3.jpg"].map(
+      (f) => `${import.meta.env.BASE_URL}images/products/${f}`
+    ),
+    tags: ["React", "Google Sheets", "WhatsApp API", "Tamil / English", "Live location"],
     features: [
       "FSSAI Certified processing & safety",
       "Washed in RO purified water",

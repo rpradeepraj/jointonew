@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function Projects({ onSelectStore }) {
   return (
-    <section id="projects" className="section-padding" style={{ background: 'rgba(255, 255, 255, 0.01)' }}>
+    <section id="projects" className="section-padding" style={{ background: 'color-mix(in srgb, var(--ink) 1.5%, transparent)' }}>
       <div className="container">
         <div className="section-header text-center">
           <span className="section-tag">Featured Accomplishments</span>
@@ -11,7 +11,7 @@ export default function Projects({ onSelectStore }) {
         </div>
 
         {/* Website Stack Overview Card */}
-        <div className="glass-card" style={{ padding: '2.5rem', marginBottom: '3.5rem', border: '1px solid rgba(99, 102, 241, 0.15)' }}>
+        <div className="glass-card" style={{ padding: '2.5rem', marginBottom: '3.5rem', border: '1px solid color-mix(in srgb, var(--color-primary) 15%, transparent)' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '2rem', textAlign: 'left' }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
@@ -26,21 +26,21 @@ export default function Projects({ onSelectStore }) {
               </p>
               
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem', marginTop: '1.5rem' }}>
-                <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.03)', padding: '1rem 1.25rem', borderRadius: '8px' }}>
+                <div style={{ background: 'color-mix(in srgb, var(--ink) 3%, transparent)', border: '1px solid color-mix(in srgb, var(--ink) 4.5%, transparent)', padding: '1rem 1.25rem', borderRadius: '8px' }}>
                   <h4 style={{ color: 'var(--color-primary)', fontSize: '0.9rem', marginBottom: '0.5rem', fontWeight: '700' }}>GitHub Data Sync</h4>
                   <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0, lineHeight: '1.4' }}>
                     Queries live repository languages, recent commit comments, and detailed contribution calendars for the last 5 years from GitHub APIs at runtime.
                   </p>
                 </div>
 
-                <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.03)', padding: '1rem 1.25rem', borderRadius: '8px' }}>
+                <div style={{ background: 'color-mix(in srgb, var(--ink) 3%, transparent)', border: '1px solid color-mix(in srgb, var(--ink) 4.5%, transparent)', padding: '1rem 1.25rem', borderRadius: '8px' }}>
                   <h4 style={{ color: 'var(--color-secondary)', fontSize: '0.9rem', marginBottom: '0.5rem', fontWeight: '700' }}>Google Sheet DBMS</h4>
                   <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0, lineHeight: '1.4' }}>
                     Employs Google Sheets as a database management system for real-time inventory updates with cache-busting refresh queries.
                   </p>
                 </div>
 
-                <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.03)', padding: '1rem 1.25rem', borderRadius: '8px' }}>
+                <div style={{ background: 'color-mix(in srgb, var(--ink) 3%, transparent)', border: '1px solid color-mix(in srgb, var(--ink) 4.5%, transparent)', padding: '1rem 1.25rem', borderRadius: '8px' }}>
                   <h4 style={{ color: 'var(--color-accent)', fontSize: '0.9rem', marginBottom: '0.5rem', fontWeight: '700' }}>Premium UI Architecture</h4>
                   <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0, lineHeight: '1.4' }}>
                     Constructed using vanilla CSS layouts, visual mesh glows, glassmorphic dashboards, and custom responsive flexbox grids.
@@ -54,7 +54,7 @@ export default function Projects({ onSelectStore }) {
         {/* Project Grid */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2rem', textAlign: 'left' }}>
           
-          {/* Project 1: Pradeep Vegetables */}
+          {/* Project 1: Vegetables Online Mart */}
           <div className="about-card glass-card" style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '2rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
               <div className="card-icon-wrapper circle-cyan" style={{ width: '48px', height: '48px' }}>
@@ -63,7 +63,7 @@ export default function Projects({ onSelectStore }) {
               <span className="badge badge-indigo" style={{ fontSize: '0.72rem', textTransform: 'uppercase' }}>Freelance (Production)</span>
             </div>
             
-            <h3 style={{ fontSize: '1.25rem', fontWeight: '800', marginBottom: '0.5rem' }}>Pradeep Vegetables E-Commerce</h3>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: '800', marginBottom: '0.5rem' }}>Vegetables Online Mart</h3>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: '1.5', flexGrow: 1 }}>
               A live localized e-commerce marketplace built specifically for agricultural inventory management. 
               Fetches product details from Google Sheets, offers a Tamil/English translation interface, dynamic cart overlays, 
@@ -71,10 +71,10 @@ export default function Projects({ onSelectStore }) {
             </p>
             
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', margin: '1.25rem 0' }}>
-              <span className="badge" style={{ background: 'rgba(255,255,255,0.03)', fontSize: '0.72rem' }}>React.js</span>
-              <span className="badge" style={{ background: 'rgba(255,255,255,0.03)', fontSize: '0.72rem' }}>Google Sheets</span>
-              <span className="badge" style={{ background: 'rgba(255,255,255,0.03)', fontSize: '0.72rem' }}>WhatsApp checkout</span>
-              <span className="badge" style={{ background: 'rgba(255,255,255,0.03)', fontSize: '0.72rem' }}>Tamil Translation</span>
+              <span className="badge" style={{ background: 'color-mix(in srgb, var(--ink) 4.5%, transparent)', fontSize: '0.72rem' }}>React.js</span>
+              <span className="badge" style={{ background: 'color-mix(in srgb, var(--ink) 4.5%, transparent)', fontSize: '0.72rem' }}>Google Sheets</span>
+              <span className="badge" style={{ background: 'color-mix(in srgb, var(--ink) 4.5%, transparent)', fontSize: '0.72rem' }}>WhatsApp checkout</span>
+              <span className="badge" style={{ background: 'color-mix(in srgb, var(--ink) 4.5%, transparent)', fontSize: '0.72rem' }}>Tamil Translation</span>
             </div>
 
             <button 
@@ -104,10 +104,10 @@ export default function Projects({ onSelectStore }) {
             </p>
             
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', margin: '1.25rem 0' }}>
-              <span className="badge" style={{ background: 'rgba(255,255,255,0.03)', fontSize: '0.72rem' }}>GIS mapping</span>
-              <span className="badge" style={{ background: 'rgba(255,255,255,0.03)', fontSize: '0.72rem' }}>OpenLayers</span>
-              <span className="badge" style={{ background: 'rgba(255,255,255,0.03)', fontSize: '0.72rem' }}>Vector Math</span>
-              <span className="badge" style={{ background: 'rgba(255,255,255,0.03)', fontSize: '0.72rem' }}>ColdFusion ORM</span>
+              <span className="badge" style={{ background: 'color-mix(in srgb, var(--ink) 4.5%, transparent)', fontSize: '0.72rem' }}>GIS mapping</span>
+              <span className="badge" style={{ background: 'color-mix(in srgb, var(--ink) 4.5%, transparent)', fontSize: '0.72rem' }}>OpenLayers</span>
+              <span className="badge" style={{ background: 'color-mix(in srgb, var(--ink) 4.5%, transparent)', fontSize: '0.72rem' }}>Vector Math</span>
+              <span className="badge" style={{ background: 'color-mix(in srgb, var(--ink) 4.5%, transparent)', fontSize: '0.72rem' }}>ColdFusion ORM</span>
             </div>
 
             <a 
@@ -139,10 +139,10 @@ export default function Projects({ onSelectStore }) {
             </p>
             
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', margin: '1.25rem 0' }}>
-              <span className="badge" style={{ background: 'rgba(255,255,255,0.03)', fontSize: '0.72rem' }}>TypeScript</span>
-              <span className="badge" style={{ background: 'rgba(255,255,255,0.03)', fontSize: '0.72rem' }}>NextJS</span>
-              <span className="badge" style={{ background: 'rgba(255,255,255,0.03)', fontSize: '0.72rem' }}>AWS Amplify</span>
-              <span className="badge" style={{ background: 'rgba(255,255,255,0.03)', fontSize: '0.72rem' }}>OAuth</span>
+              <span className="badge" style={{ background: 'color-mix(in srgb, var(--ink) 4.5%, transparent)', fontSize: '0.72rem' }}>TypeScript</span>
+              <span className="badge" style={{ background: 'color-mix(in srgb, var(--ink) 4.5%, transparent)', fontSize: '0.72rem' }}>NextJS</span>
+              <span className="badge" style={{ background: 'color-mix(in srgb, var(--ink) 4.5%, transparent)', fontSize: '0.72rem' }}>AWS Amplify</span>
+              <span className="badge" style={{ background: 'color-mix(in srgb, var(--ink) 4.5%, transparent)', fontSize: '0.72rem' }}>OAuth</span>
             </div>
 
             <a 

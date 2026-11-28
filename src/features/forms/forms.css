@@ -1,0 +1,182 @@
+/* --- SHARED FORM STYLES (Develop App + Contact) --- */
+.fx-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.fx-form-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.3rem;
+  color: var(--text-primary);
+}
+
+.fx-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.fx-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.fx-field > label,
+.fx-field > legend {
+  padding: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.fx-optional {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.fx-field input,
+.fx-field textarea {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-glass);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 1rem;
+  resize: vertical;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.fx-field input::placeholder,
+.fx-field textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.fx-field input:focus,
+.fx-field textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+
+/* Selectable chips (radio group) */
+.fx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fx-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-glass);
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.fx-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fx-chip svg {
+  width: 16px;
+  height: 16px;
+}
+
+.fx-chip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.fx-chip.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--on-primary);
+}
+
+.fx-chip:has(input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.fx-error {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+.fx-note {
+  margin: -0.35rem 0 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Success state */
+.fx-success {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}
+
+.fx-success-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-success) 15%, transparent);
+  color: var(--color-success);
+}
+
+.fx-success-icon svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 3;
+}
+
+.fx-success h4 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--text-primary);
+}
+
+.fx-success p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.fx-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 560px) {
+  .fx-row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -26,7 +26,7 @@ export default function About() {
             <p>
               As a founding engineer, I have established core frontend architectures and delivery workflows. 
               I specialize in React.js and TypeScript for powerful web dashboards, and React Native for production-ready mobile apps. 
-              My work incorporates mapping (OpenLayers, Mapbox), complex state (Redux), and AI capabilities.
+              My work incorporates GIS mapping (OpenLayers, GeoServer), complex state (Redux), AWS cloud infrastructure, and AI image recognition.
             </p>
           </div>
 
@@ -48,9 +48,9 @@ export default function About() {
             </div>
             <h3>Enterprise-Scale Impact</h3>
             <p>
-              I have engineered mission-critical digital systems and large-scale platforms. 
-              These systems process spatial data, map complex boundary metrics, and manage high-volume transactional logs 
-              used by hundreds of thousands of active users.
+              I have delivered government-scale platforms for Tamil Nadu and Telangana — from cadastral map digitization 
+              and precision crop monitoring to agricultural e-commerce and AI-driven pest detection — recognized with 
+              Innovation and Delivery and On-Time Delivery of the Year awards.
             </p>
           </div>
         </div>

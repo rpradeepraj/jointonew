@@ -35,7 +35,7 @@
 
 .circle-purple {
   background: var(--color-accent);
-  box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 
 .about-card h3 {

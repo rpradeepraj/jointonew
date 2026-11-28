@@ -11,7 +11,7 @@ export default function GithubCalendar({ selectedYear, activeTotal, calendarLoad
       {/* Render the custom year calendar */}
       <div className="github-calendar-board" style={{ position: 'relative' }}>
         {calendarLoading && (
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(18, 15, 33, 0.7)', backdropFilter: 'blur(3px)', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px', zIndex: 10 }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'var(--surface-overlay)', backdropFilter: 'blur(3px)', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px', zIndex: 10 }}>
             <div className="spinner" style={{ borderTopColor: 'var(--color-primary)', width: '28px', height: '28px' }}></div>
           </div>
         )}
