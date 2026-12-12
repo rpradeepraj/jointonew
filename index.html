@@ -1,14 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-template="aurora">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f8fafc">
-  <!-- Apply the saved light/dark choice before first paint (no flash) -->
+  <meta name="theme-color" content="#07130e">
+  <!-- Apply the saved light/dark choice and theme template before first paint (no flash) -->
   <script>
     try {
       var t = JSON.parse(localStorage.getItem('j2n_theme'));
       if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      var tpl = JSON.parse(localStorage.getItem('j2n_template'));
+      if (tpl === 'default') delete document.documentElement.dataset.template;
+      else if (typeof tpl === 'string') document.documentElement.dataset.template = tpl;
     } catch (e) {}
   </script>
   <title>Join2New | Pradeep Raj R | Senior Software Engineer - React, React Native & ColdFusion</title>
@@ -24,15 +27,16 @@
   <meta property="og:image" content="profile.jpg">
   <meta property="og:type" content="website">
 
-  <!-- Google Fonts -->
+  <!-- Google Fonts. Poppins + Inter are the Classic look; the rest belong to the theme
+       templates and are only downloaded when a theme that uses them is on. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Bodoni+Moda:opsz,wght@6..96,500..800&family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&family=Archivo:ital,wdth,wght@0,100..125,400..800;1,100..125,400..800&family=Cormorant+Garamond:ital,wght@1,500&family=Marcellus&family=Philosopher:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
   
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script type="module" crossorigin src="./assets/index-B1q13gn8.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-N-k5lbf7.css">
+  <script type="module" crossorigin src="./assets/index-Bwm3Pz9p.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Bqfwq20E.css">
 </head>
 <body>
   <div id="root"></div>
