@@ -120,7 +120,7 @@
   margin: 0.2rem 0 0;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #dc2626;
+  color: var(--color-danger);
 }
 
 .fx-note {

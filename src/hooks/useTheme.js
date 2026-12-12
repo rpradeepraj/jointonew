@@ -1,50 +1,83 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { readStored, writeStored } from '../utils/storage';
+import { CLASSIC_TEMPLATE, DEFAULT_TEMPLATE, SHOW_THEME_PICKER, isTemplate } from '../features/themes/templates';
 
-const THEME_KEY = 'j2n_theme';
-const media = () => window.matchMedia?.('(prefers-color-scheme: dark)');
+const MODE_KEY = 'j2n_theme';
+const TEMPLATE_KEY = 'j2n_template';
 
-function resolveInitial() {
-  const saved = readStored(THEME_KEY, null);
-  if (saved === 'light' || saved === 'dark') return saved;
-  return media()?.matches ? 'dark' : 'light';
+const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)');
+const listeners = new Set();
+
+const savedMode = () => {
+  const m = readStored(MODE_KEY, null);
+  return m === 'light' || m === 'dark' ? m : null;
+};
+const savedTemplate = () => {
+  if (!SHOW_THEME_PICKER) {
+    // No icon means no way to switch back, so don't leave anyone on an old choice.
+    writeStored(TEMPLATE_KEY, DEFAULT_TEMPLATE);
+    return DEFAULT_TEMPLATE;
+  }
+  const t = readStored(TEMPLATE_KEY, null);
+  return isTemplate(t) ? t : DEFAULT_TEMPLATE;
+};
+
+let state = {
+  theme: savedMode() ?? (systemDark?.matches ? 'dark' : 'light'),
+  template: savedTemplate()
+};
+
+// Match the browser's address-bar colour to the page background.
+function syncBrowserColour() {
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim();
+  if (bg) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
 }
 
+function update(patch) {
+  state = { ...state, ...patch };
+  syncBrowserColour();
+  listeners.forEach((notify) => notify());
+}
+
+// Follow the OS light/dark setting until the visitor picks one.
+systemDark?.addEventListener('change', (e) => {
+  if (!savedMode()) update({ theme: e.matches ? 'dark' : 'light' });
+});
+
+function setMode(theme) {
+  document.documentElement.dataset.theme = theme;
+  writeStored(MODE_KEY, theme);
+  update({ theme });
+}
+
+function applyTemplate(template) {
+  if (template === CLASSIC_TEMPLATE) delete document.documentElement.dataset.template;
+  else document.documentElement.dataset.template = template;
+}
+applyTemplate(state.template);
+
+function setTemplate(template) {
+  if (!isTemplate(template)) return;
+  applyTemplate(template);
+  writeStored(TEMPLATE_KEY, template);
+  update({ template });
+}
+
+const toggleTheme = () => setMode(state.theme === 'dark' ? 'light' : 'dark');
+
+const subscribe = (notify) => {
+  listeners.add(notify);
+  syncBrowserColour();
+  return () => listeners.delete(notify);
+};
+
 /**
- * Light / dark theme. Follows the OS setting until the visitor picks one with
- * the toggle; that choice is then remembered. index.html applies the saved
- * choice before first paint so there is no flash of the wrong theme.
+ * Site appearance, shared by every component that calls this.
+ *   template  which theme template is on
+ *   theme     'light' | 'dark'; only the Classic template has both
+ * index.html applies the saved choice before first paint, so nothing flashes.
  */
 export function useTheme() {
-  const [theme, setTheme] = useState(resolveInitial);
-
-  useEffect(() => {
-    const saved = readStored(THEME_KEY, null);
-    if (saved === 'light' || saved === 'dark') {
-      document.documentElement.dataset.theme = saved;
-    }
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b1220' : '#f8fafc');
-  }, [theme]);
-
-  // Track OS changes while the visitor hasn't chosen explicitly.
-  useEffect(() => {
-    const mq = media();
-    if (!mq) return undefined;
-    const onChange = (e) => {
-      const saved = readStored(THEME_KEY, null);
-      if (saved !== 'light' && saved !== 'dark') setTheme(e.matches ? 'dark' : 'light');
-    };
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    writeStored(THEME_KEY, next);
-    setTheme(next);
-  };
-
-  return { theme, toggleTheme };
+  const { theme, template } = useSyncExternalStore(subscribe, () => state);
+  return { theme, template, setMode, setTemplate, toggleTheme, isClassic: template === CLASSIC_TEMPLATE };
 }

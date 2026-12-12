@@ -13,6 +13,7 @@
 @import './features/product/product.css';
 @import './features/product/ecommerce/store.css';
 @import './features/github/github.css';
+@import './features/themes/themes.css';
 
 /* --- DESIGN TOKENS & VARIABLES --- */
 /* Light theme is the default; dark applies via the header toggle
@@ -22,6 +23,7 @@
   /* Typography — change these two lines to switch fonts site-wide */
   --font-heading: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-heading); /* big page titles; templates swap this */
 
   /* Surfaces */
   --bg-primary: #f6f7fc;
@@ -42,9 +44,11 @@
   --color-accent: #7a2fd8;    /* Violet */
   --color-success: #058a5f;   /* Emerald */
   --color-warning: #c2610c;   /* Amber */
+  --color-danger: #dc2626;    /* Errors */
   --btn-primary-bg: #2542d6;
   --btn-primary-hover: #1b31a8;
-  --on-primary: #ffffff;
+  --on-primary: #ffffff;  /* text on --color-primary */
+  --on-btn: #ffffff;      /* text on --btn-primary-bg */
 
   /* Footer band */
   --footer-bg: #0f1c4d;
@@ -301,7 +305,7 @@ img {
 
 .btn-primary {
   background: var(--btn-primary-bg);
-  color: var(--on-primary);
+  color: var(--on-btn);
   box-shadow: var(--shadow-sm);
 }
 

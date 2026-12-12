@@ -69,7 +69,7 @@
   padding: 1.1rem 1.4rem;
   border-radius: 18px;
   background: var(--btn-primary-bg);
-  color: #fff;
+  color: var(--on-btn);
   box-shadow: var(--glow-indigo);
 }
 
@@ -544,7 +544,7 @@
 .pd-filter.active {
   background: var(--btn-primary-bg);
   border-color: var(--btn-primary-bg);
-  color: #fff;
+  color: var(--on-btn);
 }
 
 .pd-empty,
@@ -712,7 +712,7 @@
 /* Buttons inside card */
 .btn-green {
   background: var(--btn-primary-bg);
-  color: #fff;
+  color: var(--on-btn);
   box-shadow: var(--shadow-sm);
 }
 

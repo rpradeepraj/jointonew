@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { portfolioData } from '../mock/portfolioData';
 import '../features/hero/hero.css';
+import HeroArt from '../features/themes/HeroArt';
 
 const CORE_STACK = ['React.js', 'React Native', 'Redux', 'ColdFusion', 'AWS', 'OpenLayers'];
 
@@ -9,6 +10,8 @@ export default function Hero({ profile }) {
 
   // Bind name and bio dynamically to live GitHub profile
   const name = profile && profile.name ? profile.name : staticInfo.name;
+  const [firstName, ...restOfName] = name.trim().split(/\s+/);
+  const lastName = restOfName.join(' ');
   const bio = profile && profile.bio ? profile.bio : staticInfo.bio;
 
   // Always use the local profile.jpg with correct prefix depending on env
@@ -30,6 +33,7 @@ export default function Hero({ profile }) {
 
   return (
     <section id="hero">
+      <HeroArt />
       <div className="container">
         <div className="hx-grid">
           {/* Text column */}
@@ -46,7 +50,9 @@ export default function Hero({ profile }) {
 
             <h1 className="hx-title">
               <span className="hx-hello">Hi, I'm</span>
-              <span className="hx-name">{name}</span>
+              <span className="hx-name">
+                <span className="hx-name-first">{firstName}</span> <span className="hx-name-last">{lastName}</span>
+              </span>
             </h1>
 
             <p className="hx-role">
