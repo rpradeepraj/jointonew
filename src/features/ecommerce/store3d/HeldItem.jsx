@@ -19,6 +19,7 @@ export default function HeldItem({ product, colour, slot, walker, drop }) {
   useLayoutEffect(() => {
     walker.held = true;
     walker.spin = 0;
+    walker.tilt = 0;
     const g = ref.current;
     if (slot) g.position.set(slot.side * (HALF - 0.5), shoes ? 1.2 : 1.96, slot.z);
     else g.position.copy(camera.position);
@@ -61,7 +62,7 @@ export default function HeldItem({ product, colour, slot, walker, drop }) {
     g.rotation.y = camera.rotation.y;
     const r = item.current.rotation;
     r.y = MathUtils.damp(r.y, rest, 6, dt);
-    r.x = MathUtils.damp(r.x, shoes ? 0.42 : 0, 5, dt);
+    r.x = MathUtils.damp(r.x, (shoes ? 0.42 : 0) + (drop ? 0 : walker.tilt * (shoes ? 1 : 0.35)), 7, dt);
 
     veil.current.position.set(0, 0, -2.6).applyEuler(camera.rotation).add(camera.position);
     veil.current.rotation.copy(camera.rotation);

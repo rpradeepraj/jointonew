@@ -8,7 +8,6 @@ import { glowTexture, photoTexture, signTexture } from './textures';
 import { offPercent, rupees } from '../utils/pricing';
 
 const folded = new RoundedBoxGeometry(0.3, 0.05, 0.26, 2, 0.02);
-const shoeBox = new RoundedBoxGeometry(0.34, 0.12, 0.22, 1, 0.006);
 const BRASS = { color: '#c99d52', metalness: 0.85, roughness: 0.32 };
 
 export function Photo({ src, width, height, position, frame = '#c99d52', onClick, children }) {
@@ -41,90 +40,107 @@ function PriceCard({ product }) {
   }, [product]);
   return (
     <>
-      <mesh position={[0.52, 0.98, 0.07]} rotation-x={-0.12}><planeGeometry args={[0.8, 0.2625]} /><meshBasicMaterial map={map} toneMapped={false} /></mesh>
-      {sticker && <mesh position={[0.73, 2.03, 0.11]} rotation-z={-0.06}><planeGeometry args={[0.38, 0.125]} /><meshBasicMaterial map={sticker} toneMapped={false} /></mesh>}
+      <mesh position={[0.6, 1.03, 0.07]} rotation-x={-0.12}><planeGeometry args={[0.76, 0.249]} /><meshBasicMaterial map={map} toneMapped={false} /></mesh>
+      {sticker && <mesh position={[0.76, 2.02, 0.11]} rotation-z={-0.06}><planeGeometry args={[0.38, 0.125]} /><meshBasicMaterial map={sticker} toneMapped={false} /></mesh>}
     </>
   );
 }
 
-function Slot({ slot, walker, heldId, onPick }) {
-  const { product, side, z } = slot;
-  const front = useRef();
-  const behind = useRef();
-  const [hover, setHover] = useState(false);
-  const shoes = product.type === 'shoes';
-  const held = heldId === product.id;
-  const main = product.colours[0].hex;
-  const alt = (i) => product.colours[i % product.colours.length].hex;
+// Wall space of one product, left to right: up to three colours, then the photo.
+const SPREAD = 0.34;
+const pieceX = (i, n) => -0.47 + (i - (n - 1) / 2) * SPREAD;
+const SHOE_SHELVES = [1.46, 0.93, 0.4];
 
+/** One pickable piece. Its invisible tap box never overlaps the next one's. */
+function Piece({ product, colour, side, z, walker, hidden, at, box, boxAt, rest = 0, scale = 1, lift = 0.16, onPick, children }) {
+  const ref = useRef();
+  const [hover, setHover] = useState(false);
   useFrame(({ clock }, dt) => {
-    if (!front.current || Math.abs(z - walker.z) > 9) return;
+    const g = ref.current;
+    if (!g || Math.abs(z - walker.z) > 9) return;
     const near = Math.exp(-(((z - walker.z) / 1.6) ** 2));
-    const t = clock.elapsedTime;
     // Clothes stir as you walk past them.
     const stir = MathUtils.clamp(walker.speed * 0.11, -0.5, 0.5) * near * side;
-    const f = front.current;
-    f.rotation.y = MathUtils.damp(f.rotation.y, (hover ? Math.sin(t * 2.4) * 0.3 : Math.sin(t * 0.8 + z) * 0.025) + stir + (shoes ? -0.8 : 0), 5, dt);
-    f.position.z = MathUtils.damp(f.position.z, (shoes ? 0.24 : 0.5) + (hover ? 0.14 : 0), 7, dt);
-    if (behind.current) behind.current.rotation.y = MathUtils.damp(behind.current.rotation.y, stir * 0.7, 4, dt);
+    g.rotation.y = MathUtils.damp(g.rotation.y, rest * (hover ? 0.2 : 1) + stir + Math.sin(clock.elapsedTime * 0.8 + z + at[0] * 4) * 0.025, 6, dt);
+    g.position.z = MathUtils.damp(g.position.z, at[2] + (hover ? lift : 0), 8, dt);
   });
-
-  const pick = (e) => { e.stopPropagation(); if (e.delta < 8) onPick(product); };
-  const over = (e) => { e.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer'; };
-  const out = () => { setHover(false); document.body.style.cursor = ''; };
   useEffect(() => () => { document.body.style.cursor = ''; }, []);
+  return (
+    <group>
+      <group ref={ref} position={at} rotation-y={rest} scale={scale} visible={!hidden}>{children}</group>
+      <mesh
+        position={boxAt}
+        onClick={(e) => { e.stopPropagation(); if (e.delta < 8) onPick(product, colour.name); }}
+        onPointerOver={(e) => { e.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer'; }}
+        onPointerOut={() => { setHover(false); document.body.style.cursor = ''; }}
+      >
+        <boxGeometry args={box} /><meshBasicMaterial colorWrite={false} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+function Slot({ slot, walker, held, onPick }) {
+  const { product, side, z } = slot;
+  const shoes = product.type === 'shoes';
+  const { colours } = product;
+  const hanging = colours.slice(0, 3);
+  const isHeld = (c) => held?.product.id === product.id && held.colourName === c.name;
+  const common = { product, side, z, walker, onPick };
 
   return (
     <group position={[side * HALF, 0, z]} rotation-y={-side * Math.PI / 2}>
       {/* wash of light on the wall */}
       <mesh position={[0, 1.75, 0.012]}><planeGeometry args={[2.5, 2.7]} /><meshBasicMaterial map={glowTexture()} color="#ffdca6" transparent opacity={0.3} depthWrite={false} /></mesh>
 
-      <group onClick={pick} onPointerOver={over} onPointerOut={out}>
-        <mesh position={[0, 1.35, 0.35]}><boxGeometry args={[1.9, 1.75, 0.6]} /><meshBasicMaterial colorWrite={false} depthWrite={false} /></mesh>
-        <Photo src={product.images[0]} width={0.72} height={0.9} position={[0.52, 1.62, 0.05]} />
+      <group onClick={(e) => { e.stopPropagation(); if (e.delta < 8) onPick(product); }} onPointerOver={() => { document.body.style.cursor = 'pointer'; }} onPointerOut={() => { document.body.style.cursor = ''; }}>
+        <Photo src={product.images[0]} width={0.66} height={0.825} position={[0.6, 1.64, 0.05]} />
         <PriceCard product={product} />
-
-        {shoes ? (
-          <>
-            {[1.2, 0.62].map((y) => (
-              <group key={y} position={[-0.42, y, 0.2]}>
-                <mesh><boxGeometry args={[0.92, 0.035, 0.42]} /><meshStandardMaterial color="#b88450" roughness={0.6} /></mesh>
-                <mesh position={[0, -0.022, 0.2]}><boxGeometry args={[0.9, 0.01, 0.012]} /><meshBasicMaterial color="#ffe2ad" toneMapped={false} /></mesh>
-              </group>
-            ))}
-            <group ref={front} position={[-0.42, 1.22, 0.24]} scale={1.75} visible={!held}><ShoePair product={product} colour={main} /></group>
-            {[0, 1].map((i) => (
-              <group key={i} position={[-0.64 + i * 0.44, 0.64, 0.22]} rotation-y={-0.75}><ShoePair product={product} colour={alt(i + 1)} /></group>
-            ))}
-            {[0, 1, 2, 3].map((i) => (
-              <mesh key={i} geometry={shoeBox} position={[-0.6 + (i % 2) * 0.37, 0.07 + Math.floor(i / 2) * 0.125, 0.2]}><meshStandardMaterial color={i % 3 ? '#e6dcc6' : '#2c5646'} roughness={0.9} /></mesh>
-            ))}
-          </>
-        ) : (
-          <>
-            <mesh position={[-0.42, 2.17, 0.3]} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.011, 0.011, 0.6, 8]} /><meshStandardMaterial {...BRASS} /></mesh>
-            <group ref={front} position={[-0.42, 1.96, 0.5]} visible={!held}><Garment product={product} colour={main} /></group>
-            <group ref={behind} position={[-0.42, 1.96, 0]}>
-              <group position-z={0.31}><Garment product={product} colour={alt(1)} /></group>
-              <group position-z={0.14}><Garment product={product} colour={alt(2)} /></group>
-            </group>
-            <mesh position={[0, 0.5, 0.24]}><boxGeometry args={[1.86, 0.045, 0.46]} /><meshStandardMaterial color="#b88450" roughness={0.6} /></mesh>
-            {[-0.66, -0.26, 0.26, 0.66].map((x, s) => Array.from({ length: 4 - (s % 2) }, (_, i) => (
-              <mesh key={`${s}${i}`} geometry={folded} position={[x, 0.55 + i * 0.052, 0.24]} rotation-y={((i * 7 + s) % 3 - 1) * 0.03}>
-                <meshStandardMaterial color={alt(s)} roughness={0.9} />
-              </mesh>
-            )))}
-          </>
-        )}
       </group>
+
+      {shoes ? SHOE_SHELVES.map((y, i) => {
+        const colour = colours[i % colours.length];
+        return (
+          <group key={y}>
+            <mesh position={[-0.42, y, 0.22]}><boxGeometry args={[0.96, 0.035, 0.44]} /><meshStandardMaterial color="#b88450" roughness={0.6} /></mesh>
+            <mesh position={[-0.42, y - 0.022, 0.43]}><boxGeometry args={[0.94, 0.01, 0.012]} /><meshBasicMaterial color="#ffe2ad" toneMapped={false} /></mesh>
+            <Piece {...common} colour={colour} hidden={i < colours.length && isHeld(colour)} at={[-0.42, y + 0.02, 0.22]} scale={1.65} rest={-0.8} box={[0.96, 0.5, 0.5]} boxAt={[-0.42, y + 0.23, 0.24]}>
+              <ShoePair product={product} colour={colour.hex} />
+            </Piece>
+          </group>
+        );
+      }) : (
+        <>
+          {hanging.map((c, i) => (
+            <group key={c.name}>
+              <mesh position={[pieceX(i, hanging.length), 2.17, 0.2]} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.009, 0.009, 0.4, 8]} /><meshStandardMaterial {...BRASS} /></mesh>
+              <Piece {...common} colour={c} hidden={isHeld(c)} at={[pieceX(i, hanging.length), 1.995, 0.34]} scale={0.84} rest={hanging.length > 1 ? 1.02 : 0} lift={0.3}
+                box={[hanging.length > 1 ? SPREAD : 0.8, 1, 0.5]} boxAt={[pieceX(i, hanging.length), 1.68, 0.36]}>
+                <Garment product={product} colour={c.hex} />
+              </Piece>
+            </group>
+          ))}
+          <mesh position={[0, 0.5, 0.24]}><boxGeometry args={[1.86, 0.045, 0.46]} /><meshStandardMaterial color="#b88450" roughness={0.6} /></mesh>
+          {[-0.69, -0.23, 0.23, 0.69].map((x, n) => {
+            const c = colours[n % colours.length];
+            return (
+              <Piece key={x} {...common} colour={c} at={[x, 0.55, 0.24]} lift={0.08} box={[0.46, 0.36, 0.5]} boxAt={[x, 0.66, 0.26]}>
+                {Array.from({ length: 4 - (n % 2) }, (_, i) => (
+                  <mesh key={i} geometry={folded} position={[0, i * 0.052, 0]} rotation-y={((i * 7 + n) % 3 - 1) * 0.03}><meshStandardMaterial color={c.hex} roughness={0.9} /></mesh>
+                ))}
+              </Piece>
+            );
+          })}
+        </>
+      )}
     </group>
   );
 }
 
-export default function Shelves({ plan, walker, heldId, onPick }) {
+export default function Shelves({ plan, walker, held, onPick }) {
   return (
     <>
-      {plan.slots.map((s) => <Slot key={s.product.id} slot={s} walker={walker} heldId={heldId} onPick={onPick} />)}
+      {plan.slots.map((s) => <Slot key={s.product.id} slot={s} walker={walker} held={held} onPick={onPick} />)}
       {/* one long brass rail per wall section */}
       {plan.zones.filter((z) => z.id !== 'shoes').flatMap((z) => [[-1, z.men], [1, z.women]].filter(([, n]) => n).map(([side, n]) => (
         <mesh key={`${z.id}${side}`} position={[side * (HALF - 0.06), 2.17, z.from - n]} rotation-x={Math.PI / 2}>

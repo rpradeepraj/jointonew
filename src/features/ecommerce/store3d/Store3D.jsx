@@ -86,7 +86,7 @@ export default function Store3D({ products, looks, controls, held, onPick, onLoo
         <Lights />
         <CameraRig walker={w} onPlace={onPlace} />
         <Interior plan={plan} walker={w} onLook={onLook} onCounter={onCounter} />
-        <Shelves plan={plan} walker={w} heldId={held?.product.id} onPick={onPick} />
+        <Shelves plan={plan} walker={w} held={held} onPick={onPick} />
         {(showBag || held?.drop) && <ShoppingBag lines={bag} open={!!held?.drop} walker={w} onOpen={onBag} />}
         {held && (
           <HeldItem product={held.product} colour={held.colour} drop={held.drop} walker={w} slot={plan.slots.find((s) => s.product.id === held.product.id)} />

@@ -15,11 +15,11 @@ function getDetector() {
       const files = await FilesetResolver.forVisionTasks(WASM);
       const [pose, parts] = await Promise.all([
         PoseLandmarker.createFromOptions(files, {
-          baseOptions: { modelAssetPath: MODEL }, runningMode: 'IMAGE', numPoses: 2, outputSegmentationMasks: true
+          baseOptions: { modelAssetPath: MODEL }, runningMode: 'IMAGE', numPoses: 2
         }),
         ImageSegmenter.createFromOptions(files, {
           baseOptions: { modelAssetPath: PARTS }, runningMode: 'IMAGE', outputConfidenceMasks: true, outputCategoryMask: false
-        }).catch((e) => { console.warn('Clothes detector unavailable, using the simpler fit', e); return null; })
+        })
       ]);
       return { pose, parts };
     })();
@@ -49,36 +49,26 @@ export async function readPhoto(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 
-/** Splits the upper body into hair, skin and clothes. Works on a close crop, where the detail is. */
+/** Splits the upper body into person, hair and face, skin, clothes. Works on a close crop, where the detail is. */
 function findParts(segmenter, canvas, j, sw, torso) {
-  if (!segmenter) return null;
   const side = Math.round(Math.max(torso * 2.3, sw * 3.6));
-  const cx = (j.shoulderL.x + j.shoulderR.x + j.hipL.x + j.hipR.x) / 4;
-  const cy = (j.shoulderL.y + j.shoulderR.y) / 2 - torso * 0.42;
-  const x = cx - side / 2, y = cy - side / 2; // lower-left corner, y up
-  const size = 512;
+  const x = Math.round((j.shoulderL.x + j.shoulderR.x + j.hipL.x + j.hipR.x) / 4 - side / 2);
+  const y = Math.round((j.shoulderL.y + j.shoulderR.y) / 2 + torso * 0.42 - side / 2);
   const crop = document.createElement('canvas');
-  crop.width = crop.height = size;
-  crop.getContext('2d').drawImage(canvas, x, canvas.height - (y + side), side, side, 0, 0, size, size);
+  crop.width = crop.height = 512;
+  const g = crop.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(canvas, x, y, side, side, 0, 0, 512, 512);
   const result = segmenter.segment(crop);
-  const m = result.confidenceMasks.map((mask) => ({ w: mask.width, h: mask.height, d: mask.getAsFloat32Array() }));
-  const [back, hair, skin, face, clothes] = m;
-  const n = back.w, data = new Uint8Array(n * n * 4);
-  for (let r = 0; r < n; r++) {
-    for (let c = 0; c < n; c++) {
-      const i = r * n + c, o = ((n - 1 - r) * n + c) * 4;
-      data[o] = 255 * (1 - back.d[i]);
-      data[o + 1] = 255 * Math.min(1, hair.d[i] + face.d[i]);
-      data[o + 2] = 255 * skin.d[i];
-      data[o + 3] = 255 * clothes.d[i];
-    }
-  }
+  const size = result.confidenceMasks[0].width;
+  const [back, hair, skin, face, clothes, other] = result.confidenceMasks.map((m) => m.getAsFloat32Array().slice());
   result.close();
-  return { data, size: n, x, y, side };
+  const head = hair.map((v, i) => Math.min(1, v + face[i] + (other ? other[i] : 0)));
+  return { masks: [back.map((v) => 1 - v), head, skin, clothes], size, x, y, side };
 }
 
 /**
- * → { width, height, j, halfWidth, parts } with joints in photo pixels, y pointing up.
+ * → { width, height, j, parts } with joints in photo pixels.
  * "L" and "R" mean the left and right side of the photo.
  */
 export async function findBody(canvas) {
@@ -89,39 +79,20 @@ export async function findBody(canvas) {
   }
   const { width, height } = canvas;
   const people = found.landmarks;
-  const release = () => found.segmentationMasks?.forEach((m) => m.close());
   if (people.length !== 1) {
-    release();
     throw new Error(people.length ? 'There is more than one person in this photo. Use one of just you.' : 'No one was found in this photo. Use a clear photo of you standing, facing the camera.');
   }
-  const at = (i) => { const p = people[0][i]; return { x: p.x * width, y: (1 - p.y) * height, z: -p.z * width, seen: p.visibility ?? 1 }; };
+  const at = (i) => { const p = people[0][i]; return { x: p.x * width, y: p.y * height, seen: p.visibility ?? 1 }; };
   const pair = (a, b) => { const p = at(a), q = at(b); return at(11).x < at(12).x ? [p, q] : [q, p]; };
   const j = {};
   [['shoulder', 11, 12], ['elbow', 13, 14], ['wrist', 15, 16], ['hand', 19, 20], ['hip', 23, 24]]
     .forEach(([name, a, b]) => { [j[`${name}L`], j[`${name}R`]] = pair(a, b); });
 
   const sw = Math.hypot(j.shoulderR.x - j.shoulderL.x, j.shoulderR.y - j.shoulderL.y);
-  const torso = (j.shoulderL.y + j.shoulderR.y - j.hipL.y - j.hipR.y) / 2;
+  const torso = (j.hipL.y + j.hipR.y - j.shoulderL.y - j.shoulderR.y) / 2;
   if (Math.min(j.shoulderL.seen, j.shoulderR.seen) < 0.5 || torso < sw * 0.4 || sw < torso * 0.38) {
-    release();
     throw new Error('The shoulders and waist need to be clear. Stand facing the camera, from head to at least hips.');
   }
 
-  const mask = found.segmentationMasks?.[0];
-  const data = mask ? mask.getAsFloat32Array().slice() : null;
-  const mw = mask?.width, mh = mask?.height;
-  release();
-  /** Distance from (x, y) to the edge of the body along the row. Null without a mask. */
-  const halfWidth = (x, y) => {
-    if (!data) return null;
-    const row = Math.round((1 - y / height) * mh), mid = Math.round((x / width) * mw);
-    if (row < 0 || row >= mh || !(data[row * mw + mid] > 0.5)) return null;
-    let l = mid, r = mid;
-    while (l > 0 && data[row * mw + l] > 0.5) l--;
-    while (r < mw - 1 && data[row * mw + r] > 0.5) r++;
-    return (Math.min(mid - l, r - mid) / mw) * width; // the nearer edge: an arm may widen the other
-  };
-  let parts = null;
-  try { parts = findParts(tools.parts, canvas, j, sw, torso); } catch (e) { console.warn('Clothes detection failed', e); }
-  return { width, height, j, halfWidth, parts };
+  return { width, height, j, parts: findParts(tools.parts, canvas, j, sw, torso) };
 }

@@ -5,7 +5,7 @@ import { forGender } from '../utils/catalog';
 // You walk towards -z. Its length grows with the number of products.
 
 export const HALF = 3.7;       // centre line to wall
-export const SLOT = 2.0;       // wall space per product
+export const SLOT = 2.15;      // wall space per product
 export const DOOR_Z = 6;
 export const START_Z = 11.5;   // outside, on the pavement
 export const EYE = 1.5;

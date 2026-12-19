@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { readStored, writeStored } from '../../../utils/storage';
-import { SHOP } from '../config';
+import { SHOP, TYPES } from '../config';
 import { loadShop } from '../services/shopSheet';
 import { useBag, useSavedIds } from '../hooks/useBag';
 import { play, setSound } from '../utils/sound';
@@ -84,12 +84,12 @@ export default function ShopView({ onBack }) {
   }, [is3D, open, picked]);
 
   const pushRecent = recent.push;
-  const pick = useCallback((product) => {
+  const pick = useCallback((product, colour) => {
     play.pick();
     clearTimeout(dropTimer.current);
     setDrop(false);
     setOpen(null);
-    setPicked({ product, colour: product.colours[0].name });
+    setPicked({ product, colour: product.colours.some((c) => c.name === colour) ? colour : product.colours[0].name });
     pushRecent(product.id);
   }, [pushRecent]);
   const find = useCallback((product) => {
@@ -161,8 +161,18 @@ export default function ShopView({ onBack }) {
     return () => window.removeEventListener('keydown', key);
   }, [is3D, entered, open, picked, place.mode]);
 
+  // The order you would meet things walking through the shop.
+  const inOrder = useMemo(() => {
+    const type = (p) => (TYPES.findIndex((t) => t.id === p.type) + 1 || 99);
+    return products.map((p, i) => [p, type(p) * 1e5 + (p.gender === 'women') * 1e4 + i]).sort((a, b) => a[1] - b[1]).map(([p]) => p);
+  }, [products]);
+  const beside = (step) => {
+    const i = inOrder.findIndex((p) => p.id === picked.product.id);
+    (is3D ? find : pick)(inOrder[(i + step + inOrder.length) % inOrder.length]);
+  };
+
   const held = useMemo(() => (picked ? {
-    product: picked.product, drop, colour: picked.product.colours.find((c) => c.name === picked.colour)?.hex
+    product: picked.product, drop, colourName: picked.colour, colour: picked.product.colours.find((c) => c.name === picked.colour)?.hex
   } : null), [picked, drop]);
 
   if (error) {
@@ -216,9 +226,10 @@ export default function ShopView({ onBack }) {
 
       {shop?.source === 'saved' && <p className="ks-notice" role="status">Showing the last saved prices. The shop will confirm them.</p>}
 
+      {is3D && picked && !drop && <p className="ks-turn">{picked.product.type === 'shoes' ? 'Drag to turn. Drag up to see the sole.' : 'Drag to turn it around.'}</p>}
       {picked && !drop && (
         <ProductPanel
-          key={picked.product.id} product={picked.product} products={products} colour={picked.colour} see={is3D}
+          product={picked.product} onBeside={beside} position={[inOrder.findIndex((p) => p.id === picked.product.id) + 1, inOrder.length]} products={products} colour={picked.colour} see={is3D}
           recent={recent.ids.filter((id) => id !== picked.product.id).map((id) => products.find((p) => p.id === id)).filter(Boolean).slice(0, 4)}
           onColour={(colour) => setPicked((p) => ({ ...p, colour }))} inBag={bag.inBag(picked.product.id)}
           wished={wish.ids.includes(picked.product.id)} onWish={() => wish.toggle(picked.product.id)}

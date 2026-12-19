@@ -1,18 +1,18 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import SafeImage from '../../../components/SafeImage';
 import { rupees } from '../utils/pricing';
 import { forGender } from '../utils/catalog';
 import Icon from '../components/Icon';
 import Panel from '../components/Panel';
 import { findBody, readPhoto, warmUp } from './findBody';
+import { dress, study } from './redress';
 
-const FitCanvas = lazy(() => import('./FitCanvas'));
-const START = { width: 1, length: 1, x: 0, y: 0 };
+const START = { width: 0, length: 0 };
 
 /**
  * Shows a shirt or T-shirt on the visitor's own photo.
  * `wearing` = { product, colour }.
- * `me` = { canvas, body, url }, kept in memory by the shop until it is closed.
+ * `me` = { canvas, own, url }, kept in memory by the shop until it is closed.
  */
 export default function FittingRoom({ products, wearing, onWear, me, onMe, onAdd, onClose }) {
   const [adult, setAdult] = useState(false);
@@ -21,8 +21,9 @@ export default function FittingRoom({ products, wearing, onWear, me, onMe, onAdd
   const [fit, setFit] = useState(START);
   const [sizes, setSizes] = useState({});
   const [ask, setAsk] = useState(false);
-  const gl = useRef(null);
-  const drag = useRef(null);
+  const [layered, setLayered] = useState(false);
+  const [before, setBefore] = useState(false);
+  const mirror = useRef(null);
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
@@ -33,14 +34,22 @@ export default function FittingRoom({ products, wearing, onWear, me, onMe, onAdd
     setBusy(true); setError('');
     try {
       const canvas = await readPhoto(file);
-      const body = await findBody(canvas);
-      if (alive.current) { onMe({ canvas, body, url: canvas.toDataURL('image/jpeg', 0.92) }); setFit(START); }
+      const own = study(canvas, await findBody(canvas));
+      if (alive.current) { onMe({ canvas, own, url: canvas.toDataURL('image/jpeg', 0.92) }); setFit(START); }
     } catch (err) { if (alive.current) setError(err.message); }
     if (alive.current) setBusy(false);
   };
 
   const { product, colour } = wearing;
-  const top = useMemo(() => ({ product, hex: product.colours.find((c) => c.name === colour)?.hex }), [product, colour]);
+  const hex = product.colours.find((c) => c.name === colour)?.hex || product.colours[0].hex;
+  useLayoutEffect(() => {
+    if (!me) return;
+    const worn = dress(me.canvas, me.own, product, hex, fit);
+    const c = mirror.current;
+    c.width = worn.canvas.width; c.height = worn.canvas.height;
+    c.getContext('2d').drawImage(worn.canvas, 0, 0);
+    setLayered(worn.layered);
+  }, [me, product, hex, fit]);
   const size = sizes[product.id] || (product.sizes.length === 1 ? product.sizes[0] : '');
   const rack = useMemo(() => products.filter((p) => p.type !== 'shoes').sort((a, b) => forGender(b, product.gender) - forGender(a, product.gender)), [products, product.gender]);
 
@@ -49,13 +58,7 @@ export default function FittingRoom({ products, wearing, onWear, me, onMe, onAdd
     onAdd([[product, size, colour]]);
   };
   const save = () => {
-    const { canvas } = me;
-    const out = document.createElement('canvas');
-    out.width = canvas.width; out.height = canvas.height;
-    const g = out.getContext('2d');
-    g.drawImage(canvas, 0, 0);
-    if (gl.current) g.drawImage(gl.current, 0, 0, out.width, out.height);
-    out.toBlob((blob) => {
+    mirror.current.toBlob((blob) => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'kvp-smart-shop-try-on.jpg';
@@ -63,13 +66,6 @@ export default function FittingRoom({ products, wearing, onWear, me, onMe, onAdd
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     }, 'image/jpeg', 0.92);
   };
-  const move = (e) => {
-    if (!drag.current) return;
-    const k = me.body.width / e.currentTarget.clientWidth;
-    const { px, py, x, y } = drag.current;
-    setFit((f) => ({ ...f, x: x + (e.clientX - px) * k, y: y - (e.clientY - py) * k }));
-  };
-
   const picker = (label, main) => (
     <label className={`ks-btn ${main ? 'ks-btn--main' : ''} ks-file ${busy || (main && !adult) ? 'off' : ''}`}>
       <Icon name="camera" size={18} /> {label}
@@ -86,7 +82,7 @@ export default function FittingRoom({ products, wearing, onWear, me, onMe, onAdd
           <ul>
             <li>Stand straight, facing the camera</li>
             <li>Show at least head to hips, arms at your sides</li>
-            <li>Close-fitting, short-sleeved clothes work best</li>
+            <li>Wear a plain, short-sleeved top. Its folds make the new one look real</li>
           </ul>
           <label className="ks-tick"><input type="checkbox" checked={adult} onChange={(e) => { setAdult(e.target.checked); if (e.target.checked) warmUp(); }} /> This is a photo of me, and I am 18 or older</label>
           {busy ? <p role="status" className="ks-fit-busy"><span className="ks-hanger" aria-hidden="true" /> Measuring you. The first time can take up to half a minute.</p> : picker('Choose or take a photo', true)}
@@ -97,18 +93,15 @@ export default function FittingRoom({ products, wearing, onWear, me, onMe, onAdd
     );
   }
 
-  const { width, height } = me.body;
+  const { width, height } = me.canvas;
   return (
     <Panel title="Fitting room" onClose={onClose} className="ks-looks ks-fitting">
       <div className="ks-fit-stage">
-        <div
-          className="ks-fit-photo" style={{ aspectRatio: `${width} / ${height}`, '--ratio': width / height }}
-          onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { px: e.clientX, py: e.clientY, x: fit.x, y: fit.y }; }}
-          onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
-        >
-          <img src={me.url} alt={`You wearing the ${product.name} in ${colour}`} draggable="false" />
-          <Suspense fallback={null}><FitCanvas key={me.url.length} body={me.body} canvas={me.canvas} top={top} fit={fit} onReady={(c) => { gl.current = c; }} /></Suspense>
+        <div className="ks-fit-photo" style={{ aspectRatio: `${width} / ${height}`, '--ratio': width / height }}>
+          <img src={me.url} alt="Your photo" draggable="false" />
+          <canvas ref={mirror} role="img" aria-label={`You wearing the ${product.name} in ${colour}`} style={{ opacity: before ? 0 : 1 }} />
           {busy && <div className="ks-fit-wait" role="status">Measuring you</div>}
+          <button type="button" className="ks-btn ks-fit-before" aria-pressed={before} onClick={() => setBefore(!before)}>{before ? 'See it on me' : 'See before'}</button>
         </div>
       </div>
 
@@ -150,9 +143,9 @@ export default function FittingRoom({ products, wearing, onWear, me, onMe, onAdd
         </div>
 
         <div className="ks-fit-adjust">
-            <label>Width<input type="range" min="0.8" max="1.35" step="0.01" value={fit.width} onChange={(e) => setFit({ ...fit, width: +e.target.value })} /></label>
-            <label>Length<input type="range" min="0.8" max="1.35" step="0.01" value={fit.length} onChange={(e) => setFit({ ...fit, length: +e.target.value })} /></label>
-            <p className="ks-hint">Drag the top on the photo to move it. {fit !== START && <button type="button" className="ks-link" onClick={() => setFit(START)}>Reset fit</button>}</p>
+            <label>Looser<input type="range" min="0" max="0.16" step="0.01" value={fit.width} onChange={(e) => setFit({ ...fit, width: +e.target.value })} /></label>
+            <label>Longer<input type="range" min="0" max="0.3" step="0.01" value={fit.length} onChange={(e) => setFit({ ...fit, length: +e.target.value })} /></label>
+            {layered && <p className="ks-hint">You have long sleeves in this photo, so they show under this top. A photo in short sleeves looks more real.</p>}
         </div>
         <div className="ks-fit-acts">
           {picker('Change photo')}

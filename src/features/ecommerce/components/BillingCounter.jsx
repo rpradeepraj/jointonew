@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import SafeImage from '../../../components/SafeImage';
-import { whatsappOrderUrl } from '../../product/ecommerce/utils/orderMessage';
+import { WHATSAPP_NUMBER, whatsappOrderUrl } from '../../product/ecommerce/utils/orderMessage';
 import { SHOP } from '../config';
 import { orderCaption, orderNumber } from '../utils/order';
 import { drawBill, saveBill } from '../utils/billImage';
@@ -9,14 +9,17 @@ import { play } from '../utils/sound';
 import Icon from './Icon';
 import Panel from './Panel';
 
+const SHOP_PHONE = `+91 ${WHATSAPP_NUMBER.slice(2, 7)} ${WHATSAPP_NUMBER.slice(7)}`;
+
 /** Items pass the scanner one by one, the bill prints, then the bill goes to WhatsApp as a picture.
- * A web page can open a chat but can't attach a file to it, so the picture is copied for pasting. */
+ * Where the device can hand over files, the picture goes straight into WhatsApp. A web page can't attach
+ * a file to a chat by itself, so elsewhere the picture is copied for pasting. */
 export default function BillingCounter({ bag, customer, calm, onClose, onDone }) {
   const { lines, sum } = bag;
   const number = useMemo(() => orderNumber(), []);
   const date = useMemo(() => new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }), []);
   const [scanned, setScanned] = useState(calm ? lines.length : 0);
-  const [sent, setSent] = useState(''); // '' | 'copied' | 'saved'
+  const [sent, setSent] = useState(''); // '' | 'shared' | 'copied' | 'saved'
   const [bill, setBill] = useState(null); // { blob, url }
   const [failed, setFailed] = useState(false);
   const done = scanned >= lines.length;
@@ -45,9 +48,15 @@ export default function BillingCounter({ bag, customer, calm, onClose, onDone })
 
   const chat = whatsappOrderUrl(orderCaption({ sum, customer, number }));
   const file = useMemo(() => (bill ? new File([bill.blob], `${number}.png`, { type: 'image/png' }) : null), [bill, number]);
-  const canShare = !!file && !!navigator.canShare?.({ files: [file] });
+  const direct = touch && !!file && !!navigator.canShare?.({ files: [file] });
 
-  const send = async () => {
+  // `paste` opens our chat with the picture copied; otherwise the picture itself is handed to WhatsApp.
+  const send = async (paste) => {
+    if (direct && !paste) {
+      try { await navigator.share({ files: [file] }); setSent('shared'); return; } catch (e) {
+        if (e.name === 'AbortError') return; // closed without sending
+      }
+    }
     let how = 'copied';
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': bill.blob })]);
@@ -55,10 +64,6 @@ export default function BillingCounter({ bag, customer, calm, onClose, onDone })
     window.open(chat, '_blank', 'noopener,noreferrer');
     setSent(how);
   };
-  const share = async () => {
-    try { await navigator.share({ files: [file], title: `${SHOP.name} bill` }); } catch { /* closed the share sheet */ }
-  };
-
   return (
     <Panel title="Billing counter" onClose={onClose} className="ks-till">
       <div className="ks-belt" aria-hidden="true">
@@ -88,10 +93,12 @@ export default function BillingCounter({ bag, customer, calm, onClose, onDone })
 
       {done && !sent && (
         <div className="ks-till-act" ref={next}>
-          <button type="button" className="ks-btn ks-btn--main ks-wide" onClick={send} disabled={!bill}><Icon name="send" size={18} /> {bill || failed ? 'Send bill on WhatsApp' : 'Printing your bill'}</button>
+          <button type="button" className="ks-btn ks-btn--main ks-wide" onClick={() => send()} disabled={!bill}><Icon name="send" size={18} /> {bill || failed ? (direct ? 'Send bill picture on WhatsApp' : 'Send bill on WhatsApp') : 'Printing your bill'}</button>
+          {direct && <button type="button" className="ks-btn" onClick={() => send(true)}>Not in your contacts? Open our chat</button>}
           {failed
             ? <p className="ks-error" role="alert">The bill picture couldn&apos;t be made. Close the counter and try again.</p>
-            : <p className="ks-hint">This copies your bill as a picture and opens our chat. Paste it there and press send.</p>}
+            : direct ? <p className="ks-hint">Your bill goes as a picture. Choose WhatsApp, then {SHOP.name} ({SHOP_PHONE}).</p>
+              : <p className="ks-hint">This copies your bill as a picture and opens our chat. Paste it there and press send.</p>}
         </div>
       )}
       {sent && bill && (
@@ -99,7 +106,7 @@ export default function BillingCounter({ bag, customer, calm, onClose, onDone })
           <div className="ks-sendhelp">
             <img src={bill.url} alt="Your bill" />
             <ol>
-              {sent === 'copied'
+              {sent === 'shared' ? <><li>Choose <strong>WhatsApp</strong></li><li>Pick {SHOP.name} ({SHOP_PHONE})</li></> : sent === 'copied'
                 ? <><li>{touch ? 'In the WhatsApp chat, press and hold the message box' : 'In the WhatsApp chat, click the message box'}</li><li>{touch ? <>Choose <strong>Paste</strong></> : <>Press <strong>{/Mac/.test(navigator.platform) ? '⌘ V' : 'Ctrl + V'}</strong></>}. Your bill appears.</li></>
                 : <><li>In the WhatsApp chat, tap the attach button</li><li>Pick the bill picture, just saved to this device</li></>}
               <li>Press <strong>Send</strong>. The shop then has your order.</li>
@@ -107,9 +114,9 @@ export default function BillingCounter({ bag, customer, calm, onClose, onDone })
           </div>
           <button type="button" className="ks-btn ks-btn--main ks-wide" onClick={onDone}>I sent it, empty my bag</button>
           <div className="ks-fit-acts">
-            <button type="button" className="ks-btn" onClick={send}>Open chat again</button>
-            {sent === 'copied' && <button type="button" className="ks-btn" onClick={() => saveBill(bill.blob, number)}><Icon name="save" size={18} /> Save bill</button>}
-            {canShare && <button type="button" className="ks-btn" onClick={share}><Icon name="share" size={18} /> Share bill</button>}
+            <button type="button" className="ks-btn" onClick={() => send()}>{sent === 'shared' ? 'Send again' : 'Open chat again'}</button>
+            {sent === 'shared' && <button type="button" className="ks-btn" onClick={() => send(true)}>Open our chat</button>}
+            {sent !== 'saved' && <button type="button" className="ks-btn" onClick={() => saveBill(bill.blob, number)}><Icon name="save" size={18} /> Save bill</button>}
           </div>
         </div>
       )}

@@ -166,6 +166,11 @@ html.ks-lock, html.ks-lock body { overflow: hidden; }
 .ks-mini img, .ks-mini .safe-image-placeholder { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; margin-bottom: .3rem; }
 .ks-mini button:hover span { text-decoration: underline; text-underline-offset: 3px; }
 
+.ks-beside { display: flex; align-items: center; justify-content: space-between; color: var(--text-secondary); font-size: .9rem; }
+.ks-beside .ks-btn { min-height: 44px; padding: .4rem .9rem; }
+.ks-turn { position: absolute; left: calc((100vw - 440px) / 2); bottom: 1.6rem; translate: -50% 0; margin: 0; padding: .45rem .9rem; border-radius: 9px; background: var(--surface-overlay); color: var(--text-primary); font-size: .88rem; pointer-events: none; animation: ks-hint 5s .4s both; white-space: nowrap; }
+@keyframes ks-hint { 0%, 100% { opacity: 0; } 10%, 85% { opacity: 1; } }
+
 /* Bag */
 .ks-lines { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.1rem; }
 .ks-lines li { display: flex; gap: .9rem; animation: ks-rise .35s; }
@@ -284,11 +289,10 @@ html.ks-lock, html.ks-lock body { overflow: hidden; }
 .ks-fit-busy { display: flex; align-items: center; gap: 1.4rem; padding: 1rem .5rem .4rem; color: var(--text-secondary); }
 .ks-fit-busy .ks-hanger { flex: none; }
 .ks-fit-stage { display: grid; place-items: center; min-width: 0; }
-.ks-fit-photo { position: relative; width: min(100%, calc(80dvh * var(--ratio))); overflow: hidden; border-radius: 16px; touch-action: none; cursor: grab; }
-.ks-fit-photo:active { cursor: grabbing; }
+.ks-fit-photo { position: relative; width: min(100%, calc(80dvh * var(--ratio))); overflow: hidden; border-radius: 16px; }
 .ks-fit-photo > img { display: block; width: 100%; height: 100%; user-select: none; }
-.ks-fit-photo > div:not(.ks-fit-wait) { position: absolute !important; inset: 0; pointer-events: none; animation: ks-dress .7s cubic-bezier(.2,.8,.2,1); }
-.ks-fit-photo canvas { pointer-events: none; }
+.ks-fit-photo > canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .35s; animation: ks-fade .6s; }
+.ks-fit-before { position: absolute; left: .7rem; bottom: .7rem; min-height: 44px; background: var(--surface-overlay); }
 .ks-fit-wait { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(2,10,7,.6); color: #fff; font-weight: 600; }
 .ks-fitting .ks-panel-body { align-items: start; }
 .ks-fit-item { flex: 1; min-width: 0; display: grid; gap: .25rem; padding: .2rem .3rem; }
@@ -313,7 +317,6 @@ html.ks-lock, html.ks-lock body { overflow: hidden; }
 @keyframes ks-bagup { 0% { transform: translateY(130%); } 22%, 84% { transform: none; } 100% { transform: translateY(150%); } }
 @keyframes ks-fallin { from { transform: translateY(-58vh) rotate(-14deg); } to { transform: none; } }
 @keyframes ks-bagland { 35% { transform: scale(1.06, .93); } 65% { transform: scale(.98, 1.03); } }
-@keyframes ks-dress { from { opacity: 0; transform: translateY(-24px); } }
 @keyframes ks-fade { from { opacity: 0; } }
 @keyframes ks-rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes ks-in { from { transform: translateX(100%); } }
@@ -348,6 +351,8 @@ html.ks-lock, html.ks-lock body { overflow: hidden; }
   .ks-panel { left: 0; width: auto; border-left: 0; }
   .ks-panel--see { top: auto; height: 56dvh; border-top: 1px solid var(--border-strong); border-radius: 18px 18px 0 0; animation-name: ks-up; }
   .ks-product-top { grid-template-columns: 112px 1fr; }
+  .ks-turn { left: 50%; bottom: calc(56dvh + .5rem); }
+  .ks-product .ks-panel-body { gap: 1rem; padding-top: .8rem; }
   .ks-filters { gap: .7rem; }
   .ks-chips { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .ks-look-strip img { width: 54px; height: 72px; }

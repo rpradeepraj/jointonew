@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import SafeImage from '../../../components/SafeImage';
 import { related } from '../utils/catalog';
 import { typeLabel } from '../config';
@@ -8,13 +8,21 @@ import { MiniRow, Price } from './Bits';
 
 const WHO = { men: 'Men', women: 'Women', unisex: 'Unisex' };
 
-/** Remount with key={product.id}. `colour` is owned by the shop so the 3D item can match it. */
-export default function ProductPanel({ product, products, recent, colour, onColour, inBag, wished, onWish, onAdd, onTry, onPick, onClose, see }) {
+/** `colour` is owned by the shop so the 3D item can match it. */
+export default function ProductPanel({ product, products, recent, colour, onColour, inBag, wished, onWish, onAdd, onTry, onPick, onClose, onBeside, position, see }) {
   const [size, setSize] = useState(product.sizes.length === 1 ? product.sizes[0] : '');
   const [photo, setPhoto] = useState(0);
   const [ask, setAsk] = useState(false);
   const [note, setNote] = useState('');
   const left = product.stock - inBag;
+  const top = useRef(null);
+
+  // The panel stays open while you move between products, so start fresh for each one.
+  useEffect(() => {
+    setSize(product.sizes.length === 1 ? product.sizes[0] : '');
+    setPhoto(0); setAsk(false); setNote('');
+    top.current?.parentElement.scrollTo(0, 0);
+  }, [product]);
 
   const add = () => {
     if (!size) { setAsk(true); return; }
@@ -46,6 +54,11 @@ export default function ProductPanel({ product, products, recent, colour, onColo
         </div>
       )}
     >
+      <div className="ks-beside" ref={top}>
+        <button type="button" className="ks-btn" onClick={() => onBeside(-1)}><Icon name="back" size={18} /> Previous</button>
+        <span>{position[0]} of {position[1]}</span>
+        <button type="button" className="ks-btn" onClick={() => onBeside(1)}>Next <Icon name="next" size={18} /></button>
+      </div>
       <div className="ks-product-top">
         <div className="ks-photo">
           <SafeImage src={product.images[photo]} alt={`${product.name} in ${product.colours[0].name}`} />

@@ -165,7 +165,7 @@ function makeShoe(kind) {
   const c = SHOES[kind];
   const lift = (s) => c.lift * (1 - THREE.MathUtils.smoothstep(s, 0.18, 0.72));
   const X = (s) => -0.14 + s * 0.28;
-  const upper = [], sole = [], dark = [];
+  const upper = [], sole = [], dark = [], tread = [];
   const S = 44;
   const top = (s) => key(c.h, s)[0] * Math.min(1, Math.sqrt((1 - s) / 0.13) * 0.9 + 0.1) * Math.min(1, (s / 0.03) ** 0.5 * 0.35 + 0.65);
 
@@ -175,6 +175,17 @@ function makeShoe(kind) {
     return [[-w, y0], [w, y0], [w, y1], [-w, y1]].map(([z, y]) => new THREE.Vector3(X(s), y, z));
   });
   sole.push(loft(soleRings).toNonIndexed());
+
+  // Grip pattern underneath, seen when the shoe is turned over. A raised heel only has it in front.
+  for (let s = c.lift > 0.01 ? 0.56 : 0.08; s < 0.95; s += 0.045) {
+    const w = outline(s) * 0.86;
+    [-1, 1].forEach((half) => {
+      const bar = new THREE.BoxGeometry(0.0045, 0.0016, w);
+      bar.rotateY(half * 0.35);
+      bar.translate(X(s), lift(s), (half * w) / 2);
+      tread.push(bar.toNonIndexed());
+    });
+  }
 
   if (c.h.length) {
     const rings = Array.from({ length: S + 1 }, (_, i) => {
@@ -224,7 +235,7 @@ function makeShoe(kind) {
     sole.push(b.toNonIndexed());
   }
   const join = (list) => (list.length ? mergeGeometries(list.map((g) => clean(g.index ? g.toNonIndexed() : g))) : null);
-  return { upper: join(upper), sole: join(sole), dark: join(dark), soleColour: c.soleColour };
+  return { upper: join(upper), sole: join(sole), dark: join(dark), tread: join(tread), soleColour: c.soleColour };
 }
 
 // ---------- Lookups (each shape is built once) ----------

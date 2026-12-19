@@ -8,7 +8,7 @@ import { DOOR_Z, EYE, HALF, SLOT, START_Z } from './layout';
  * that moves every frame reads it directly.
  */
 export function createWalker() {
-  return { z: START_Z, x: 0, yaw: 0, speed: 0, steps: 0, tz: START_Z, look: 0, mode: 'walk', side: -1, inside: false, held: false, spin: 0, plan: null, wide: 1 };
+  return { z: START_Z, x: 0, yaw: 0, speed: 0, steps: 0, tz: START_Z, look: 0, mode: 'walk', side: -1, inside: false, held: false, spin: 0, tilt: 0, plan: null, wide: 1 };
 }
 
 const clampZ = (w) => {
@@ -60,7 +60,7 @@ export const walkerActions = (w) => ({
     w.tz = clampZ(w);
   },
   drag(dx, dy) {
-    if (w.held) { w.spin += dx * 0.011; return; }
+    if (w.held) { w.spin += dx * 0.011; w.tilt = MathUtils.clamp(w.tilt + dy * 0.011, -2.1, 1.1); return; }
     if (w.mode === 'wall') w.tz -= dx * 0.009 * w.side;
     else { w.look = MathUtils.clamp(w.look + dx * 0.0032, -1.1, 1.1); w.tz += dy * 0.016; }
     w.tz = clampZ(w);
@@ -95,7 +95,7 @@ export default function CameraRig({ walker: w, onPlace }) {
     const turn = wall ? (gap < -2.6 ? 0.22 : 1) : 0;
     const yaw = wall ? -w.side * (Math.PI / 2) * turn : w.look;
     w.yaw = MathUtils.damp(w.yaw, yaw, 3.6, dt);
-    w.x = MathUtils.damp(w.x, wall ? -w.side * (w.wide === 1 ? 0.5 : HALF - 1.5) * turn : 0, 3, dt);
+    w.x = MathUtils.damp(w.x, wall ? -w.side * (w.wide === 1 ? 0.75 : HALF - 1.5) * turn : 0, 3, dt);
 
     const bob = Math.min(1, Math.abs(w.speed) / 2.5);
     camera.position.set(w.x, EYE + Math.sin(w.steps * 4.2) * 0.022 * bob, w.z);

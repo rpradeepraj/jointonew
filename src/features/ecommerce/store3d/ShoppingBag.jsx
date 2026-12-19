@@ -17,7 +17,7 @@ export function bagPose(camera, size, open) {
   const vw = vh * (size.width / size.height);
   const wide = size.width >= 820;
   if (open) return { x: 0, y: -vh * (wide ? 0.3 : 0.2), s: wide ? 1.05 : 0.95 };
-  return wide ? { x: vw / 2 - 0.2, y: -vh / 2 + 0.2, s: 0.8 } : { x: vw / 2 - 0.11, y: -vh / 2 + vh * 0.28, s: 0.5 };
+  return wide ? { x: vw / 2 - 0.15, y: -vh / 2 + 0.13, s: 0.55 } : { x: vw / 2 - 0.08, y: -vh / 2 + vh * 0.215, s: 0.36 };
 }
 
 /** The customer's own paper bag. It comes along, fills up, and opens the bag list when tapped. */
