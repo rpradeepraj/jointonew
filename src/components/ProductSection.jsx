@@ -12,7 +12,10 @@ const FILTER_THRESHOLD = 4;
 const CONVERTER_IMAGES = ['converter-1.jpg', 'converter-2.jpg', 'converter-3.jpg']
   .map((f) => `${import.meta.env.BASE_URL}images/products/${f}`);
 
-export default function ProductSection({ onSelectStore, onOpenConverter }) {
+const SHOP_IMAGES = ['shop-inside.webp', 'shop-shelf.webp', 'shop-front.webp']
+  .map((f) => `${import.meta.env.BASE_URL}images/smart-shop/${f}`);
+
+export default function ProductSection({ onSelectStore, onOpenConverter, onOpenShop }) {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -56,9 +59,21 @@ export default function ProductSection({ onSelectStore, onOpenConverter }) {
     action: { label: 'Open Converter', onClick: onOpenConverter }
   } : null), [onOpenConverter]);
 
+  // KVP Smart Shop: the walk-in clothing store (features/ecommerce).
+  const smartShop = useMemo(() => (onOpenShop ? {
+    id: 'kvp-smart-shop',
+    title: 'KVP Smart Shop',
+    subtitle: 'A clothing store you can walk through',
+    description: 'Walk past the rails, take a shirt, T-shirt or pair of shoes off the shelf, and pay at the counter. Your bill goes to WhatsApp as a picture.',
+    images: SHOP_IMAGES,
+    tags: ['React', 'Three.js', 'Google Sheets', 'WhatsApp'],
+    features: ['3D store with men\'s and women\'s sections', 'Turn items around and change their colour', 'Full outfits added in one go', 'Products managed from a Google Sheet'],
+    action: { label: 'Enter the Shop', onClick: onOpenShop }
+  } : null), [onOpenShop]);
+
   const featured = products.find((p) => p.isFeatured) || products[0];
   const others = products.filter((p) => p !== featured);
-  const totalCount = products.length + (converter ? 1 : 0);
+  const totalCount = products.length + (converter ? 1 : 0) + (smartShop ? 1 : 0);
   const showFilters = products.length > FILTER_THRESHOLD;
   const categories = ['All', ...new Set(products.map((p) => p.category).filter(Boolean))];
 
@@ -118,6 +133,8 @@ export default function ProductSection({ onSelectStore, onOpenConverter }) {
           <>
             {/* Spotlight */}
             {featured && !showFilters && <ProductSpotlight product={featured} onSelect={onSelectStore} />}
+
+            {smartShop && <ProductSpotlight product={smartShop} badge="New" />}
 
             {converter && <ProductSpotlight product={converter} badge={null} />}
 

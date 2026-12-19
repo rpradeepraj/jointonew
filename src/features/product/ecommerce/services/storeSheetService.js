@@ -4,7 +4,7 @@ import { DEFAULT_STORE_PRODUCTS, VEGETABLE_SHEET_CONFIG } from '../mock/storeDat
  * Parses CSV text into an array of arrays.
  * Handles double quotes, escaped quotes, and commas inside quotes.
  */
-function parseCSV(csv) {
+export function parseCSV(csv) {
   const lines = [];
   let row = [""];
   let inQuotes = false;

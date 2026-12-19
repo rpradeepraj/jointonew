@@ -16,9 +16,12 @@
     "vite": "^5.0.0"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "@react-three/fiber": "^9.8.2",
     "leaflet": "^1.9.4",
     "react": "^19.2.7",
-    "react-dom": "^19.2.7"
+    "react-dom": "^19.2.7",
+    "three": "^0.187.0"
   },
   "overrides": {
     "lodash": "4.17.21"
